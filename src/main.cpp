@@ -3,6 +3,9 @@
 
 #include "countdowntimer.h"
 
+#include <istar/kirigami/aboutdata.h>
+#include <istar/kirigami/application.h>
+
 #include <KAboutData>
 #include <KLocalizedQmlContext>
 #include <KLocalizedString>
@@ -11,18 +14,16 @@
 #include <QIcon>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
-#include <QQuickStyle>
 #include <QQuickWindow>
 
 #ifndef Q_OS_ANDROID
+#include <istar/kirigami/taskprogress.h>
+
 #include <KDBusService>
 #include <KNotification>
 #include <KStatusNotifierItem>
-#include <KWindowSystem>
 
 #include <QApplication>
-#include <QDBusConnection>
-#include <QDBusMessage>
 #include <QPainter>
 #include <QPixmap>
 
@@ -30,6 +31,12 @@
 #endif
 
 using namespace Qt::StringLiterals;
+
+namespace
+{
+    /// The desktop entry the window, the task and its progress bar belong to.
+    constexpr auto DesktopEntry = "net.kurokyuu.istar-countdown"_L1;
+} // namespace
 
 #ifndef Q_OS_ANDROID
 namespace
@@ -63,16 +70,10 @@ namespace
         return QIcon(pixmap);
     }
 
-    /// Sets the progress bar on this program's task manager entry. Plasma listens for the Unity launcher
-    /// API, so this works minimized too and needs no KDE library.
+    /// Sets the progress bar on this program's task manager entry; works while the window is minimized too.
     void publishProgress(double progress, bool visible)
     {
-        QDBusMessage message = QDBusMessage::createSignal(u"/net/kurokyuu/istar_countdown"_s,
-                                                          u"com.canonical.Unity.LauncherEntry"_s, u"Update"_s);
-
-        message << u"application://net.kurokyuu.istar-countdown.desktop"_s
-                << QVariantMap{{u"progress"_s, progress}, {u"progress-visible"_s, visible}};
-        QDBusConnection::sessionBus().send(message);
+        Istar::Kirigami::publishTaskProgress(DesktopEntry, progress, visible);
     }
 
     /// The tray icon: closing the window leaves the program running there, a click brings the window back,
@@ -153,10 +154,8 @@ namespace
                                               [window, notification]
                                               {
                                                   // On Wayland, raising needs the token the click hands over.
-                                                  KWindowSystem::setCurrentXdgActivationToken(
-                                                      notification->xdgActivationToken());
-                                                  window->show();
-                                                  KWindowSystem::activateWindow(window);
+                                                  Istar::Kirigami::raiseWindow(window,
+                                                                               notification->xdgActivationToken());
                                               });
                              notification->sendEvent();
                          });
@@ -177,14 +176,17 @@ int main(int argc, char* argv[])
     // and it has to be set before the first i18n() call - the about data below makes one.
     KLocalizedString::setApplicationDomain("istar-countdown");
 
-    KAboutData about(u"istar-countdown"_s, i18n("Istar Countdown"), QStringLiteral(ISTAR_COUNTDOWN_VERSION),
-                     i18n("Countdowns, a timer and a working-time calculator"), KAboutLicense::MIT,
-                     u"© 2026 Pascal Klose"_s);
-    about.setDesktopFileName(u"net.kurokyuu.istar-countdown"_s);
-    about.setOrganizationDomain("kurokyuu.net");
-    about.addAuthor(u"Pascal Klose"_s, {}, u"istarlabs_dev@proton.me"_s,
-                    u"https://github.com/Istarlabs/istar-countdown"_s);
-    about.setBugAddress(QByteArrayLiteral("https://github.com/Istarlabs/istar-countdown/issues"));
+    // The author, the organisation domain, the homepage and the bug address come with it.
+    KAboutData about = Istar::Kirigami::aboutData({
+        .componentName = u"istar-countdown"_s,
+        .displayName = i18n("Istar Countdown"),
+        .version = QStringLiteral(ISTAR_COUNTDOWN_VERSION),
+        .shortDescription = i18n("Countdowns, a timer and a working-time calculator"),
+        .licence = KAboutLicense::MIT,
+        .repository = u"istar-countdown"_s,
+        .copyrightStatement = u"© 2026 Pascal Klose"_s,
+    });
+    about.setDesktopFileName(DesktopEntry);
     KAboutData::setApplicationData(about);
 
 #ifndef Q_OS_ANDROID
@@ -192,31 +194,15 @@ int main(int argc, char* argv[])
     const KDBusService service(KDBusService::Unique);
 #endif
 
-#ifdef Q_OS_ANDROID
-    // Android takes the launcher icon from the APK. org.kde.desktop does not exist there; the Breeze
-    // style is what the KDE apps on Android use, and it follows the system's light and dark setting -
-    // without it Kirigami falls back to its built-in light colours whatever the phone is set to.
-    if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE"))
-    {
-        QQuickStyle::setStyle(u"org.kde.breeze"_s);
-    }
-#else
+#ifndef Q_OS_ANDROID
+    // Android takes the launcher icon from the APK.
     QGuiApplication::setWindowIcon(QIcon::fromTheme(u"chronometer"_s));
-
-    // Without this a session that is not Plasma gets Fusion; with it Kirigami's controls look like
-    // the rest of the desktop either way.
-    if (qEnvironmentVariableIsEmpty("QT_QUICK_CONTROLS_STYLE"))
-    {
-        QQuickStyle::setStyle(u"org.kde.desktop"_s);
-    }
 #endif
 
-    // Vulkan instead of the OpenGL default; has to be set before the first window exists.
-    // QSG_RHI_BACKEND in the environment still wins, e.g. for a machine without a Vulkan driver.
-    if (qEnvironmentVariableIsEmpty("QSG_RHI_BACKEND"))
-    {
-        QQuickWindow::setGraphicsApi(QSGRendererInterface::Vulkan);
-    }
+    // Without a style a session that is not Plasma gets Fusion; on Android Breeze follows the phone's light and dark
+    // setting, where Kirigami would otherwise stay light. Vulkan before the first window exists.
+    Istar::Kirigami::setupQuickStyle();
+    Istar::Kirigami::preferVulkan();
 
     QQmlApplicationEngine engine;
     auto* localized = new KLocalizedQmlContext(&engine);
@@ -245,14 +231,9 @@ int main(int argc, char* argv[])
             }
         }
 
+        // On Wayland, raising needs the activation token the second launch passed along.
         QObject::connect(&service, &KDBusService::activateRequested, window,
-                         [window]
-                         {
-                             // On Wayland, raising needs the activation token the second launch passed along.
-                             window->show();
-                             KWindowSystem::updateStartupId(window);
-                             KWindowSystem::activateWindow(window);
-                         });
+                         [window] { Istar::Kirigami::raiseWindow(window); });
     }
 #endif
 

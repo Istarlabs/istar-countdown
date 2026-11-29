@@ -41,6 +41,7 @@ target_link_libraries(istar-countdown PRIVATE
     KF6::I18n
     KF6::I18nQml
     KF6::Kirigami
+    Istar::Kirigami
 )
 
 # An APK is made from the built library by create-apk, not from an install, and has no menu entry (its
