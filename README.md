@@ -25,8 +25,10 @@ ECM and a C++26 compiler. On Fedora: `qt6-qtbase-devel`, `qt6-qtdeclarative-deve
 `kf6-ki18n-devel`, `kf6-kirigami-devel`, `extra-cmake-modules`, `kf6-kirigami-addons`.
 `clang-tools-extra` for `Scripts/cpp.py format` and clang-tidy.
 
-The scripts in `Scripts/` come from [devscripts](https://github.com/Istarlabs/devscripts), pinned as a submodule: clone
-with `git clone --recurse-submodules`, or run `git submodule update --init` in an existing clone.
+Two submodules come with it: [istar-common](https://github.com/Istarlabs/istar-common), which the build needs - what
+the Istarlabs KDE applications set up alike - and [devscripts](https://github.com/Istarlabs/devscripts), where the
+scripts in `Scripts/` come from. Clone with `git clone --recurse-submodules`, or run
+`git submodule update --init --recursive` in an existing clone.
 
 ```bash
 python3 Scripts/cpp.py verify      # clean build + tests + format + licence lines
