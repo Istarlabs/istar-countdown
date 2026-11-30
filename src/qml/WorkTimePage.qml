@@ -81,12 +81,24 @@ Kirigami.ScrollablePage {
             FormCard.FormDelegateSeparator {}
 
             FormCard.FormSpinBoxDelegate {
+                id: target
+
                 label: i18n("Target time (hours:minutes)")
                 from: 0
                 to: 600
                 stepSize: 15
                 value: page.workTime.targetMinutes
                 textFromValue: (value, locale) => page.hoursAndMinutes(value)
+                // The style's own validator takes integers up to `to` only, so "7:45" could not be typed and "745"
+                // was thrown away on leaving the field. Accepts "7:45", "7.45" and "745".
+                validator: RegularExpressionValidator {
+                    regularExpression: /\d{1,2}[:.]?[0-5]\d/
+                }
+                valueFromText: (text, locale) => {
+                    const match = /^(\d{1,2})[:.]?([0-5]\d)$/.exec(text.trim());
+
+                    return match === null ? target.value : Number(match[1]) * 60 + Number(match[2]);
+                }
                 onValueChanged: page.workTime.targetMinutes = value
             }
 
