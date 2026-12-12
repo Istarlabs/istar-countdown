@@ -31,6 +31,10 @@ qt_add_qml_module(istar-countdown
         worktime.h
 )
 
+# Bytecode only: the C++ that qmlcachegen generates otherwise uses Qt's private API, which ties the package
+# to one Qt minor version and blocks the system's next Qt update.
+set_target_properties(istar-countdown PROPERTIES QT_QMLCACHEGEN_ARGUMENTS "--only-bytecode")
+
 target_compile_definitions(istar-countdown PRIVATE ISTAR_COUNTDOWN_VERSION="${PROJECT_VERSION}")
 
 target_link_libraries(istar-countdown PRIVATE
