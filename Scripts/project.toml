@@ -12,12 +12,27 @@ install_root = "~/.local"
 # Craft's root (podman, android-qt611 image) holds Qt 6.11.2 and the KF6 built against it, so one source for both.
 qt = "~/dev/projects/kde/craft-android"
 prefix = "~/dev/projects/kde/craft-android"
+# The host's tools (moc, qmlcachegen, androiddeployqt) must be the same Qt as Craft's. Fedora's moved to 6.12 while
+# KDE's Android cache is still on 6.11.2, so a Desktop Qt of that version from aqtinstall stands in.
+qt_host_path = "~/Qt/6.11.2/gcc_64"
 application_id = "net.kurokyuu.app.istarcountdown"
 # The NDK the Craft container built the frameworks with. An older one packs a libc++_shared.so that lacks
 # symbols they need (std::__ndk1::__hash_memory), and the app dies in QtLoader at start.
 ndk = "~/Android/Sdk/ndk/30.0.16248370"
 # The adb the MAUI projects use too: one server, not two that restart each other. Fedora's is no longer installed.
 adb = "~/dev/tools/Google/Android/SDK/platform-tools/adb"
+
+# `cpp.py android publish`: the release .apk, signed with this key, into the house's F-Droid repository
+# (homelab wiki tower/fdroid-repo).
+[android.signing]
+keystore = "~/.config/istar-countdown-signing/istar-countdown.keystore"
+alias = "istar-countdown"
+store_password_file = "~/.config/istar-countdown-signing/password"
+key_password_file = "~/.config/istar-countdown-signing/key-password"
+
+[android.publish.kurolab]
+type = "fdroid"
+repository = "tower:lab/fdroid-repo"
 
 # python3 Scripts/rpm.py publish: the package for an RPM repository (see rpm.py's docstring). Its own build
 # directory, so the development build (prefix ~/.local) is left alone.
