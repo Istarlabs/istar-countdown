@@ -165,6 +165,7 @@ Kirigami.ScrollablePage {
                     FormCard.FormButtonDelegate {
                         text: i18nc("%1 is the number of the pause", "Remove Pause %1", pause.index + 1)
                         icon.name: "edit-delete"
+                        trailingLogo.visible: false
                         onClicked: page.workTime.removePause(pause.index)
                     }
 
@@ -175,6 +176,7 @@ Kirigami.ScrollablePage {
             FormCard.FormButtonDelegate {
                 text: i18n("Add Pause")
                 icon.name: "list-add"
+                trailingLogo.visible: false
                 onClicked: page.workTime.addPause()
             }
         }

@@ -3,6 +3,7 @@
 
 import QtQuick
 import QtQuick.Controls as QQC2
+import org.kde.kirigami as Kirigami
 import org.kde.kirigamiaddons.formcard as FormCard
 import net.kurokyuu.istarcountdown
 
@@ -32,8 +33,26 @@ FormCard.FormCardDialog {
         open();
     }
 
+    // A deleted countdown that comes back above the one being edited moves it down.
+    Connections {
+        target: dialog.countdowns
+
+        function onRowsInserted(parent, first, last) {
+            if (first <= dialog.row) {
+                dialog.row += last - first + 1;
+            }
+        }
+    }
+
     title: row < 0 ? i18n("Add Countdown") : i18n("Edit Countdown")
     standardButtons: QQC2.Dialog.Save | QQC2.Dialog.Cancel
+
+    // Otherwise the keys still go to the list behind it. Not on a phone, where the keyboard would cover the dialog.
+    onOpened: {
+        if (!Kirigami.Settings.isMobile) {
+            nameField.forceActiveFocus();
+        }
+    }
 
     onAccepted: {
         if (row < 0) {

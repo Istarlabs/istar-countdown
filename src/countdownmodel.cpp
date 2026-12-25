@@ -11,6 +11,7 @@
 #include <QSaveFile>
 #include <QStandardPaths>
 
+#include <algorithm>
 #include <utility>
 
 using namespace Qt::StringLiterals;
@@ -136,16 +137,39 @@ namespace IstarCountdown
         save();
     }
 
-    void CountdownModel::remove(int row)
+    int CountdownModel::remove(int row)
     {
         if (row < 0 || row >= m_entries.size())
+        {
+            return -1;
+        }
+
+        const int removal = m_nextRemoval++;
+
+        beginRemoveRows({}, row, row);
+        m_removed.insert(removal, {.row = row, .entry = m_entries.takeAt(row)});
+        endRemoveRows();
+        save();
+
+        return removal;
+    }
+
+    void CountdownModel::restore(int removal)
+    {
+        const auto removed = m_removed.constFind(removal);
+
+        if (removed == m_removed.cend())
         {
             return;
         }
 
-        beginRemoveRows({}, row, row);
-        m_entries.removeAt(row);
-        endRemoveRows();
+        // The list may have become shorter since.
+        const int row = std::min(removed->row, static_cast<int>(m_entries.size()));
+
+        beginInsertRows({}, row, row);
+        m_entries.insert(row, removed->entry);
+        endInsertRows();
+        m_removed.erase(removed);
         save();
     }
 

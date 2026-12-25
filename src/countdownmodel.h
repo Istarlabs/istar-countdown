@@ -7,6 +7,7 @@
 
 #include <QAbstractListModel>
 #include <QDateTime>
+#include <QHash>
 #include <QList>
 #include <QStringList>
 #include <QtQmlIntegration>
@@ -45,7 +46,10 @@ namespace IstarCountdown
         Q_INVOKABLE void add(const QString& name, const QDateTime& dateTime, int occurrence, const QString& message);
         Q_INVOKABLE void update(int row, const QString& name, const QDateTime& dateTime, int occurrence,
                                 const QString& message);
-        Q_INVOKABLE void remove(int row);
+        /// Returns what restore() brings the countdown back with, or -1 when there is no such row.
+        Q_INVOKABLE int remove(int row);
+        /// Back to its old place, for as long as the program runs. Works once per remove().
+        Q_INVOKABLE void restore(int removal);
 
     private:
         struct Entry
@@ -56,11 +60,19 @@ namespace IstarCountdown
             QString message;
         };
 
+        struct Removed
+        {
+            int row = 0;
+            Entry entry;
+        };
+
         static Entry makeEntry(const QString& name, const QDateTime& dateTime, int occurrence, const QString& message);
         void load();
         void save() const;
 
         QString m_file;
         QList<Entry> m_entries;
+        QHash<int, Removed> m_removed;
+        int m_nextRemoval = 0;
     };
 } // namespace IstarCountdown
