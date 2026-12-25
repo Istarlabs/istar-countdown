@@ -16,6 +16,7 @@ qt_add_qml_module(istar-countdown
         qml/CountdownsPage.qml
         qml/GradientText.qml
         qml/Main.qml
+        qml/NotificationHint.qml
         qml/TimeField.qml
         qml/TimerPage.qml
         qml/WorkTimePage.qml
@@ -27,6 +28,8 @@ qt_add_qml_module(istar-countdown
         countdowntimer.h
         occurrence.cpp
         occurrence.h
+        phone.cpp
+        phone.h
         worktime.cpp
         worktime.h
 )
@@ -92,6 +95,7 @@ else()
         list-add
         media-playback-pause
         media-playback-start
+        overflow-menu
         view-calendar
         view-calendar-birthday
         view-calendar-day

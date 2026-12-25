@@ -44,6 +44,9 @@ namespace IstarCountdown
         /// The share of the running countdown that is left, from 1 at the start down to 0.
         [[nodiscard]] double progress() const;
 
+        /// The moment the last countdown ends or ended; invalid before the first one.
+        [[nodiscard]] QDateTime target() const;
+
         void setFinishedText(const QString& text);
         void setStartColor(const QColor& color);
         void setEndColor(const QColor& color);
@@ -57,6 +60,10 @@ namespace IstarCountdown
         Q_INVOKABLE void startAt(const QDateTime& target, const QDateTime& from = {});
 
         Q_INVOKABLE void stop();
+
+        /// Goes on with the countdown that was running when the program ended, and shows its message if it is over by
+        /// now. False when there was none.
+        Q_INVOKABLE bool resume();
 
     Q_SIGNALS:
         void textChanged();

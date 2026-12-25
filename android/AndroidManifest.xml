@@ -17,9 +17,16 @@
         android:resizeable="true"
         android:smallScreens="true" />
 
+    <!-- For CountdownAlarm: a timer gets exact alarms without asking since Android 13, before that by the first one. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+
+    <!-- Without enableOnBackInvokedCallback="false" Back reaches neither Kirigami nor Main.qml and closes the app. -->
     <application
         android:name="org.qtproject.qt.android.bindings.QtApplication"
         android:allowBackup="true"
+        android:enableOnBackInvokedCallback="false"
         android:hardwareAccelerated="true"
         android:icon="@mipmap/ic_launcher"
         android:label="Istar Countdown"
@@ -41,5 +48,9 @@
             <meta-data android:name="android.app.lib_name" android:value="-- %%INSERT_APP_LIB_NAME%% --" />
             <meta-data android:name="android.app.arguments" android:value="-- %%INSERT_APP_ARGUMENTS%% --" />
         </activity>
+
+        <receiver
+            android:name="net.kurokyuu.istarcountdown.CountdownAlarm"
+            android:exported="false" />
     </application>
 </manifest>

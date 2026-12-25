@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: istar-countdown\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-30 06:39+0100\n"
+"POT-Creation-Date: 2026-12-25 19:51+0100\n"
 "PO-Revision-Date: 2026-11-01 17:30+0100\n"
 "Last-Translator: Pascal Klose <istarlabs_dev@proton.me>\n"
 "Language-Team: Japanese\n"
@@ -18,13 +18,13 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #. i18n: %1 is a number of days, %2 the remaining time of day as hh:mm:ss
-#: src/countdowntimer.cpp:57
+#: src/countdowntimer.cpp:59
 #, kde-format
 msgid "%1 day %2"
 msgid_plural "%1 days %2"
 msgstr[0] "%1日 %2"
 
-#: src/countdowntimer.cpp:217 src/qml/CountdownDialog.qml:23
+#: src/countdowntimer.cpp:243 src/qml/CountdownDialog.qml:23
 #, kde-format
 msgid "Let's go!"
 msgstr "始めましょう！"
@@ -35,7 +35,7 @@ msgstr "始めましょう！"
 msgid "Istar Countdown"
 msgstr "Istar Countdown"
 
-#: src/main.cpp:147
+#: src/main.cpp:147 src/phone.cpp:58
 #, kde-format
 msgid "Countdown finished"
 msgstr "カウントダウン終了"
@@ -80,7 +80,7 @@ msgstr "毎年"
 msgid "Birthday"
 msgstr "誕生日"
 
-#: src/qml/CountdownDialog.qml:47 src/qml/CountdownsPage.qml:36
+#: src/qml/CountdownDialog.qml:47 src/qml/CountdownsPage.qml:39
 #, kde-format
 msgid "Add Countdown"
 msgstr "カウントダウンを追加"
@@ -105,44 +105,51 @@ msgstr "日付と時刻"
 msgid "Occurrence"
 msgstr "繰り返し"
 
-#: src/qml/CountdownDialog.qml:95 src/qml/TimerPage.qml:78
+#: src/qml/CountdownDialog.qml:95 src/qml/TimerPage.qml:83
 #, kde-format
 msgid "Message when it is over"
 msgstr "終了時のメッセージ"
 
-#: src/qml/CountdownsPage.qml:18 src/qml/Main.qml:115
+#: src/qml/CountdownsPage.qml:21 src/qml/Main.qml:121
 #, kde-format
 msgid "Countdowns"
 msgstr "カウントダウン"
 
-#: src/qml/CountdownsPage.qml:66
+#: src/qml/CountdownsPage.qml:70 src/qml/CountdownsPage.qml:163
+#: src/qml/TimerPage.qml:72
+#, kde-format
+msgid "Start"
+msgstr "開始"
+
+#: src/qml/CountdownsPage.qml:76 src/qml/CountdownsPage.qml:171
+#, kde-format
+msgid "Edit"
+msgstr "編集"
+
+#: src/qml/CountdownsPage.qml:82 src/qml/CountdownsPage.qml:179
+#, kde-format
+msgid "Delete"
+msgstr "削除"
+
+#: src/qml/CountdownsPage.qml:109
 #, kde-format
 msgctxt "date and time, then how often it repeats"
 msgid "%1 · %2"
 msgstr "%1 · %2"
 
-#: src/qml/CountdownsPage.qml:86 src/qml/TimerPage.qml:67
+#: src/qml/CountdownsPage.qml:149
 #, kde-format
-msgid "Start"
-msgstr "開始"
+msgctxt "%1 is the name of a countdown"
+msgid "More actions for %1"
+msgstr "%1 のその他の操作"
 
-#: src/qml/CountdownsPage.qml:91
-#, kde-format
-msgid "Edit"
-msgstr "編集"
-
-#: src/qml/CountdownsPage.qml:96
-#, kde-format
-msgid "Delete"
-msgstr "削除"
-
-#: src/qml/CountdownsPage.qml:97
+#: src/qml/CountdownsPage.qml:180
 #, kde-format
 msgctxt "%1 is a key"
 msgid "Delete (%1)"
 msgstr "削除（%1）"
 
-#: src/qml/CountdownsPage.qml:109
+#: src/qml/CountdownsPage.qml:191
 #, kde-format
 msgid "No countdowns yet"
 msgstr "カウントダウンはまだありません"
@@ -157,37 +164,48 @@ msgstr "カウントダウン「%1」を削除しました"
 msgid "Undo"
 msgstr "元に戻す"
 
-#: src/qml/Main.qml:121 src/qml/TimerPage.qml:16
+#: src/qml/Main.qml:127 src/qml/TimerPage.qml:16
 #, kde-format
 msgid "Timer"
 msgstr "タイマー"
 
-#: src/qml/Main.qml:127 src/qml/WorkTimePage.qml:17
+#: src/qml/Main.qml:133 src/qml/WorkTimePage.qml:17
 #, kde-format
 msgid "Working Time"
 msgstr "勤務時間"
 
-#: src/qml/Main.qml:133
+#: src/qml/Main.qml:139
 #, kde-format
 msgid "About Istar Countdown"
 msgstr "Istar Countdown について"
+
+#: src/qml/NotificationHint.qml:14
+#, kde-format
+msgid ""
+"Notifications are off, so nothing will tell you when the countdown is over."
+msgstr "通知がオフのため、カウントダウンが終わってもお知らせできません。"
+
+#: src/qml/NotificationHint.qml:16
+#, kde-format
+msgid "Allow"
+msgstr "許可"
 
 #: src/qml/TimerPage.qml:20 src/qml/WorkTimePage.qml:37
 #, kde-format
 msgid "Stop"
 msgstr "停止"
 
-#: src/qml/TimerPage.qml:59
+#: src/qml/TimerPage.qml:64
 #, kde-format
 msgid "Count down until"
 msgstr "終了時刻"
 
-#: src/qml/TimerPage.qml:86
+#: src/qml/TimerPage.qml:91
 #, kde-format
 msgid "Gradient start"
 msgstr "グラデーションの開始色"
 
-#: src/qml/TimerPage.qml:94
+#: src/qml/TimerPage.qml:99
 #, kde-format
 msgid "Gradient end"
 msgstr "グラデーションの終了色"
@@ -223,60 +241,60 @@ msgstr "%1:%2"
 msgid "Pause"
 msgstr "休憩中"
 
-#: src/qml/WorkTimePage.qml:65
+#: src/qml/WorkTimePage.qml:70
 #, kde-format
 msgid "Working start"
 msgstr "勤務開始"
 
-#: src/qml/WorkTimePage.qml:73
+#: src/qml/WorkTimePage.qml:78
 #, kde-format
 msgid "Pause (minutes)"
 msgstr "休憩（分）"
 
-#: src/qml/WorkTimePage.qml:86
+#: src/qml/WorkTimePage.qml:91
 #, kde-format
 msgid "Target time (hours:minutes)"
 msgstr "目標時間（時:分）"
 
-#: src/qml/WorkTimePage.qml:108
+#: src/qml/WorkTimePage.qml:113
 #, kde-format
 msgid "Working end"
 msgstr "勤務終了"
 
-#: src/qml/WorkTimePage.qml:116
+#: src/qml/WorkTimePage.qml:121
 #, kde-format
 msgid "Result"
 msgstr "結果"
 
-#: src/qml/WorkTimePage.qml:124
+#: src/qml/WorkTimePage.qml:129
 #, kde-format
 msgid "Clocked pauses"
 msgstr "打刻した休憩"
 
-#: src/qml/WorkTimePage.qml:147
+#: src/qml/WorkTimePage.qml:152
 #, kde-format
 msgctxt "%1 is the number of the pause"
 msgid "Pause %1 began"
 msgstr "休憩%1 開始"
 
-#: src/qml/WorkTimePage.qml:154 src/qml/WorkTimePage.qml:161
+#: src/qml/WorkTimePage.qml:159 src/qml/WorkTimePage.qml:166
 #, kde-format
 msgctxt "%1 is the number of the pause"
 msgid "Pause %1 ended"
 msgstr "休憩%1 終了"
 
-#: src/qml/WorkTimePage.qml:162
+#: src/qml/WorkTimePage.qml:167
 #, kde-format
 msgid "Still running"
 msgstr "休憩中"
 
-#: src/qml/WorkTimePage.qml:166
+#: src/qml/WorkTimePage.qml:171
 #, kde-format
 msgctxt "%1 is the number of the pause"
 msgid "Remove Pause %1"
 msgstr "休憩%1を削除"
 
-#: src/qml/WorkTimePage.qml:177
+#: src/qml/WorkTimePage.qml:182
 #, kde-format
 msgid "Add Pause"
 msgstr "休憩を追加"

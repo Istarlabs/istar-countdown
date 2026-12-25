@@ -22,6 +22,8 @@ namespace
     constexpr auto FinishedTextKey = "FinishedText"_L1;
     constexpr auto StartColorKey = "StartColor"_L1;
     constexpr auto EndColorKey = "EndColor"_L1;
+    constexpr auto RunningFromKey = "RunningFrom"_L1;
+    constexpr auto RunningUntilKey = "RunningUntil"_L1;
 
     /// A group of ~/.config/istar-countdownrc, [Timer] unless the timer was given another.
     KConfigGroup settings(const QString& group)
@@ -123,6 +125,11 @@ namespace IstarCountdown
         return std::clamp(left / static_cast<double>(total), 0.0, 1.0);
     }
 
+    QDateTime CountdownTimer::target() const
+    {
+        return m_target;
+    }
+
     void CountdownTimer::setFinishedText(const QString& text)
     {
         if (text == m_finishedText)
@@ -172,6 +179,8 @@ namespace IstarCountdown
     {
         m_start = from.isValid() ? from : QDateTime::currentDateTime();
         m_target = target;
+        remember(m_settingsGroup, RunningFromKey, m_start.toMSecsSinceEpoch());
+        remember(m_settingsGroup, RunningUntilKey, m_target.toMSecsSinceEpoch());
         m_ticker.start();
         Q_EMIT runningChanged();
         tick();
@@ -185,7 +194,24 @@ namespace IstarCountdown
         }
 
         m_ticker.stop();
+        remember(m_settingsGroup, RunningUntilKey, qint64{0});
         Q_EMIT runningChanged();
+    }
+
+    bool CountdownTimer::resume()
+    {
+        const KConfigGroup group = settings(m_settingsGroup);
+        const auto until = group.readEntry(RunningUntilKey, qint64{0});
+
+        if (until <= 0)
+        {
+            return false;
+        }
+
+        startAt(QDateTime::fromMSecsSinceEpoch(until),
+                QDateTime::fromMSecsSinceEpoch(group.readEntry(RunningFromKey, qint64{0})));
+
+        return true;
     }
 
     void CountdownTimer::tick()
