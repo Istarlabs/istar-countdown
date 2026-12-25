@@ -202,6 +202,10 @@ int main(int argc, char* argv[])
     // Without a style a session that is not Plasma gets Fusion; on Android Breeze follows the phone's light and dark
     // setting, where Kirigami would otherwise stay light. Vulkan before the first window exists.
     Istar::Kirigami::setupQuickStyle();
+#ifdef ISTAR_COUNTDOWN_EMULATOR
+    // Only in the .apk of `cpp.py android build --emulator`; preferVulkan() leaves the choice to this variable.
+    qputenv("QSG_RHI_BACKEND", "opengl");
+#endif
     Istar::Kirigami::preferVulkan();
 
     QQmlApplicationEngine engine;

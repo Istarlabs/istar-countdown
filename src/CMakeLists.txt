@@ -99,6 +99,11 @@ else()
         view-calendar-week
     )
 
+    option(ANDROID_EMULATOR "Draw with OpenGL: the emulator has no Vulkan for an arm64 .apk" OFF)
+    if(ANDROID_EMULATOR)
+        target_compile_definitions(istar-countdown PRIVATE ISTAR_COUNTDOWN_EMULATOR)
+    endif()
+
     include(ECMAddAndroidApk)
     ecm_add_android_apk(istar-countdown ANDROID_DIR ${CMAKE_SOURCE_DIR}/android)
 endif()
