@@ -71,15 +71,65 @@ private Q_SLOTS:
         QCOMPARE(reloaded.data(reloaded.index(0), CountdownModel::DateTimeRole).toDateTime(), wholeMinute);
     }
 
+    void bringsDeletedOnesBack()
+    {
+        const QTemporaryDir directory;
+        const QString file = directory.filePath(u"c.json"_s);
+        const QDateTime when(QDate(2026, 12, 24), QTime(18, 30));
+        CountdownModel model(file);
+
+        for (const QString& name : {u"a"_s, u"b"_s, u"c"_s})
+        {
+            model.add(name, when, static_cast<int>(Occurrence::EveryYear), name + u"!"_s);
+        }
+
+        const int first = model.remove(0);
+        const int last = model.remove(1);
+
+        QCOMPARE(names(CountdownModel(file)), QStringList{u"b"_s});
+
+        model.restore(first);
+        model.restore(first);
+        QCOMPARE(names(model), (QStringList{u"a"_s, u"b"_s}));
+
+        // Its old place is beyond the end by now.
+        model.remove(0);
+        model.remove(0);
+        model.restore(last);
+
+        const CountdownModel reloaded(file);
+
+        QCOMPARE(names(reloaded), QStringList{u"c"_s});
+        QCOMPARE(reloaded.data(reloaded.index(0), CountdownModel::DateTimeRole).toDateTime(), when);
+        QCOMPARE(reloaded.data(reloaded.index(0), CountdownModel::OccurrenceRole).toInt(),
+                 static_cast<int>(Occurrence::EveryYear));
+        QCOMPARE(reloaded.data(reloaded.index(0), CountdownModel::MessageRole).toString(), u"c!"_s);
+    }
+
     void badRowsAreIgnored()
     {
         const QTemporaryDir directory;
         CountdownModel model(directory.filePath(u"c.json"_s));
 
-        model.remove(3);
+        QCOMPARE(model.remove(3), -1);
+        model.restore(-1);
+        model.restore(0);
         model.update(-1, QString(), QDateTime(), 0, QString());
 
         QCOMPARE(model.rowCount(), 0);
+    }
+
+private:
+    static QStringList names(const CountdownModel& model)
+    {
+        QStringList result;
+
+        for (int row = 0; row < model.rowCount(); ++row)
+        {
+            result.append(model.data(model.index(row), CountdownModel::NameRole).toString());
+        }
+
+        return result;
     }
 };
 

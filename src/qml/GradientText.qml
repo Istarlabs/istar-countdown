@@ -14,6 +14,10 @@ Item {
     property color startColor: "white"
     property color endColor: "white"
 
+    // The text itself is only a mask and invisible, so a screen reader would find nothing here.
+    Accessible.role: Accessible.StaticText
+    Accessible.name: text
+
     implicitWidth: mask.implicitWidth
     implicitHeight: mask.implicitHeight
 

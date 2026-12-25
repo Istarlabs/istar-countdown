@@ -66,6 +66,7 @@ Kirigami.ScrollablePage {
             FormCard.FormButtonDelegate {
                 text: i18n("Start")
                 icon.name: "chronometer-start"
+                trailingLogo.visible: false
                 onClicked: page.countDownUntil(untilField.value)
             }
         }

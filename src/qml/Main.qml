@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import QtQuick
+import org.kde.config as KConfig
 import org.kde.kirigami as Kirigami
 import net.kurokyuu.istarcountdown
 
@@ -15,6 +16,10 @@ Kirigami.ApplicationWindow {
     height: Kirigami.Units.gridUnit * 32
     minimumWidth: Kirigami.Units.gridUnit * 22
     minimumHeight: Kirigami.Units.gridUnit * 20
+
+    KConfig.WindowStateSaver {
+        configGroupName: "MainWindow"
+    }
 
     // They live here, not in the pages, so that the timer keeps ticking while another page is shown.
     CountdownModel {
@@ -68,6 +73,14 @@ Kirigami.ApplicationWindow {
             countdownTimer: mainTimer
         });
         page.timerStarted.connect(showTimer);
+        page.deleteRequested.connect(deleteCountdown);
+    }
+
+    // Here, not on the page: Undo still works when another page is shown by then.
+    function deleteCountdown(row, name) {
+        const removal = allCountdowns.remove(row);
+
+        showPassiveNotification(i18n("Countdown \"%1\" deleted", name), 8000, i18n("Undo"), () => allCountdowns.restore(removal));
     }
 
     function showTimer() {

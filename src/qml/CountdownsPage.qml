@@ -13,6 +13,7 @@ Kirigami.ScrollablePage {
     required property CountdownTimer countdownTimer
 
     signal timerStarted
+    signal deleteRequested(int row, string name)
 
     title: i18n("Countdowns")
 
@@ -34,9 +35,18 @@ Kirigami.ScrollablePage {
         Kirigami.Action {
             text: i18n("Add Countdown")
             icon.name: "list-add"
+            shortcut: "Ctrl+N"
             onTriggered: dialog.openNew()
         }
     ]
+
+    // Only names the key in the tooltip, in the user's language; the row itself takes it.
+    Shortcut {
+        id: deleteKey
+
+        enabled: false
+        sequence: "Del"
+    }
 
     ListView {
         id: list
@@ -53,19 +63,22 @@ Kirigami.ScrollablePage {
             required property string occurrenceText
             required property string iconName
             required property string message
+            readonly property string details: i18nc("date and time, then how often it repeats", "%1 · %2",
+                                                    page.dateText(dateTime), occurrenceText)
 
             function start() {
                 page.countdownTimer.startCountdown(dateTime, occurrence, message);
                 page.timerStarted();
             }
 
+            Accessible.name: [name, details].join(", ")
             onClicked: start()
+            Keys.onDeletePressed: page.deleteRequested(index, name)
 
             contentItem: Kirigami.IconTitleSubtitle {
                 icon.name: item.iconName
                 title: item.name
-                subtitle: i18nc("date and time, then how often it repeats", "%1 · %2",
-                                page.dateText(item.dateTime), item.occurrenceText)
+                subtitle: item.details
             }
 
             actions: [
@@ -81,11 +94,9 @@ Kirigami.ScrollablePage {
                 },
                 Kirigami.Action {
                     text: i18n("Delete")
+                    tooltip: i18nc("%1 is a key", "Delete (%1)", deleteKey.nativeText)
                     icon.name: "edit-delete"
-                    onTriggered: {
-                        confirmDelete.row = item.index;
-                        confirmDelete.open();
-                    }
+                    onTriggered: page.deleteRequested(item.index, item.name)
                 }
             ]
         }
@@ -104,16 +115,5 @@ Kirigami.ScrollablePage {
         id: dialog
 
         countdowns: page.countdowns
-    }
-
-    Kirigami.PromptDialog {
-        id: confirmDelete
-
-        property int row: -1
-
-        title: i18n("Delete Countdown")
-        subtitle: i18n("Do you really want to remove the selected item from your countdown list?")
-        standardButtons: Kirigami.Dialog.Yes | Kirigami.Dialog.No
-        onAccepted: page.countdowns.remove(row)
     }
 }
