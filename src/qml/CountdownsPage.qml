@@ -2,8 +2,11 @@
 // SPDX-License-Identifier: MIT
 
 import QtQuick
+import QtQuick.Controls as QQC2
 import QtQuick.Layouts
 import org.kde.kirigami as Kirigami
+import org.kde.kirigamiaddons.components as Addons
+import org.kde.kirigamiaddons.formcard as FormCard
 import net.kurokyuu.istarcountdown
 
 Kirigami.ScrollablePage {
@@ -48,6 +51,57 @@ Kirigami.ScrollablePage {
         sequence: "Del"
     }
 
+    // On a phone, for one row. Kept, unlike a ConvergentContextMenu, which is built and destroyed each time: with a screen
+    // reader on, Qt 6.11 then reads what is already gone and crashes.
+    Addons.BottomDrawer {
+        id: rowMenu
+
+        property int row
+        property string name
+        property date dateTime
+        property int occurrence
+        property string message
+
+        ColumnLayout {
+            spacing: 0
+
+            FormCard.FormButtonDelegate {
+                text: i18n("Start")
+                icon.name: "chronometer-start"
+                trailingLogo.visible: false
+                onClicked: {
+                    rowMenu.close();
+                    page.start(rowMenu.dateTime, rowMenu.occurrence, rowMenu.message);
+                }
+            }
+
+            FormCard.FormButtonDelegate {
+                text: i18n("Edit")
+                icon.name: "document-edit"
+                trailingLogo.visible: false
+                onClicked: {
+                    rowMenu.close();
+                    dialog.openEdit(rowMenu.row, rowMenu.name, rowMenu.dateTime, rowMenu.occurrence, rowMenu.message);
+                }
+            }
+
+            FormCard.FormButtonDelegate {
+                text: i18n("Delete")
+                icon.name: "edit-delete"
+                trailingLogo.visible: false
+                onClicked: {
+                    rowMenu.close();
+                    page.deleteRequested(rowMenu.row, rowMenu.name);
+                }
+            }
+        }
+    }
+
+    function start(dateTime, occurrence, message) {
+        countdownTimer.startCountdown(dateTime, occurrence, message);
+        timerStarted();
+    }
+
     ListView {
         id: list
 
@@ -67,38 +121,76 @@ Kirigami.ScrollablePage {
                                                     page.dateText(dateTime), occurrenceText)
 
             function start() {
-                page.countdownTimer.startCountdown(dateTime, occurrence, message);
-                page.timerStarted();
+                page.start(dateTime, occurrence, message);
+            }
+
+            function openMenu() {
+                rowMenu.row = index;
+                rowMenu.name = name;
+                rowMenu.dateTime = dateTime;
+                rowMenu.occurrence = occurrence;
+                rowMenu.message = message;
+                rowMenu.open();
             }
 
             Accessible.name: [name, details].join(", ")
             onClicked: start()
+            onPressAndHold: {
+                if (Kirigami.Settings.isMobile) {
+                    openMenu();
+                }
+            }
             Keys.onDeletePressed: page.deleteRequested(index, name)
 
-            contentItem: Kirigami.IconTitleSubtitle {
-                icon.name: item.iconName
-                title: item.name
-                subtitle: item.details
+            contentItem: RowLayout {
+                spacing: Kirigami.Units.smallSpacing
+
+                Kirigami.IconTitleSubtitle {
+                    Layout.fillWidth: true
+                    icon.name: item.iconName
+                    title: item.name
+                    subtitle: item.details
+                }
+
+                QQC2.ToolButton {
+                    Layout.minimumWidth: 48
+                    Layout.minimumHeight: 48
+                    visible: Kirigami.Settings.isMobile
+                    text: i18nc("%1 is the name of a countdown", "More actions for %1", item.name)
+                    display: QQC2.AbstractButton.IconOnly
+                    icon.name: "overflow-menu"
+                    onClicked: item.openMenu()
+                }
             }
 
-            actions: [
-                Kirigami.Action {
-                    text: i18n("Start")
-                    icon.name: "chronometer-start"
-                    onTriggered: item.start()
-                },
-                Kirigami.Action {
-                    text: i18n("Edit")
-                    icon.name: "document-edit"
-                    onTriggered: dialog.openEdit(item.index, item.name, item.dateTime, item.occurrence, item.message)
-                },
-                Kirigami.Action {
-                    text: i18n("Delete")
-                    tooltip: i18nc("%1 is a key", "Delete (%1)", deleteKey.nativeText)
-                    icon.name: "edit-delete"
-                    onTriggered: page.deleteRequested(item.index, item.name)
-                }
-            ]
+            // On a phone they are in the menu: the handle they would hide behind lies where Android reads Back.
+            alwaysVisibleActions: true
+            actions: Kirigami.Settings.isMobile ? [] : [startAction, editAction, deleteAction]
+
+            Kirigami.Action {
+                id: startAction
+
+                text: i18n("Start")
+                icon.name: "chronometer-start"
+                onTriggered: item.start()
+            }
+
+            Kirigami.Action {
+                id: editAction
+
+                text: i18n("Edit")
+                icon.name: "document-edit"
+                onTriggered: dialog.openEdit(item.index, item.name, item.dateTime, item.occurrence, item.message)
+            }
+
+            Kirigami.Action {
+                id: deleteAction
+
+                text: i18n("Delete")
+                tooltip: i18nc("%1 is a key", "Delete (%1)", deleteKey.nativeText)
+                icon.name: "edit-delete"
+                onTriggered: page.deleteRequested(item.index, item.name)
+            }
         }
 
         Kirigami.PlaceholderMessage {

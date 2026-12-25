@@ -49,6 +49,11 @@ Kirigami.ScrollablePage {
             font.bold: true
         }
 
+        NotificationHint {
+            Layout.fillWidth: true
+            countdownTimer: page.countdownTimer
+        }
+
         // A quick countdown without saving one first.
         FormCard.FormCard {
             Layout.fillWidth: true

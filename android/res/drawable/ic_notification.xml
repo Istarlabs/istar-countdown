@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPDX-FileCopyrightText: 2026 Pascal Klose
+    SPDX-License-Identifier: MIT
+-->
+<!-- Android draws only the shape, in a colour of its own; the launcher icon would be a filled square. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M9,2 H15 M12,2 V5 M12,9 V14 M4,14 A8,8 0 1,0 20,14 A8,8 0 1,0 4,14"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2" />
+</vector>

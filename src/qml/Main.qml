@@ -100,12 +100,29 @@ Kirigami.ApplicationWindow {
         });
     }
 
-    // A page of the stack like the others, not a dialog layer: a layer covers the drawer, so on a phone
-    // there was no way off it but the Back button, which closes the app.
+    // A page of the stack like the others, not a dialog layer: a layer covers the drawer.
     function showAbout() {
         currentPage = "about";
         pageStack.clear();
         pageStack.push(Qt.resolvedUrl("AboutAppPage.qml"));
+    }
+
+    // Menus, dialogs and layers close themselves, but nothing happens on the page at the bottom of the stack. As keys,
+    // not as a Shortcut: Kirigami 6.32 has one of its own for Back that is always on, and with two neither is activated.
+    // The open drawer leaves the focus on the page, so it is closed here too; left to Qt, the app ends.
+    readonly property bool handlesBack: Kirigami.Settings.isMobile && pageStack.layers.depth === 1 && pageStack.currentIndex === 0
+
+    pageStack.Keys.onShortcutOverride: event => event.accepted = handlesBack && event.key === Qt.Key_Back
+    pageStack.Keys.onBackPressed: event => {
+        if (!handlesBack) {
+            event.accepted = false;
+        } else if (globalDrawer.drawerOpen) {
+            globalDrawer.close();
+        } else if (currentPage === "countdowns") {
+            Phone.leave();
+        } else {
+            showCountdowns();
+        }
     }
 
     globalDrawer: Kirigami.GlobalDrawer {
@@ -140,5 +157,19 @@ Kirigami.ApplicationWindow {
 
     pageStack.columnView.columnResizeMode: Kirigami.ColumnView.SingleColumn
 
-    Component.onCompleted: showCountdowns()
+    Component.onCompleted: {
+        // Android ends an app in the background whenever it needs the memory.
+        if (Kirigami.Settings.isMobile) {
+            Phone.announceEnd(mainTimer, 1);
+            Phone.announceEnd(workTimer, 2);
+            workTimer.resume();
+
+            if (mainTimer.resume()) {
+                showTimer();
+                return;
+            }
+        }
+
+        showCountdowns();
+    }
 }

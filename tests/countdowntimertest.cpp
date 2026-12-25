@@ -3,6 +3,7 @@
 
 #include "countdowntimer.h"
 
+#include <QStandardPaths>
 #include <QTest>
 
 using namespace IstarCountdown;
@@ -13,6 +14,12 @@ class CountdownTimerTest : public QObject
     Q_OBJECT
 
 private Q_SLOTS:
+    // Starting a countdown writes to the settings file, which must not be the user's.
+    void initTestCase()
+    {
+        QStandardPaths::setTestModeEnabled(true);
+    }
+
     void format_data()
     {
         QTest::addColumn<qint64>("seconds");
@@ -53,7 +60,39 @@ private Q_SLOTS:
         QCOMPARE(timer.progress(), 0.0);
         QVERIFY(!timer.running());
     }
+
+    void resumesWhatWasRunning()
+    {
+        const QDateTime now = QDateTime::currentDateTime();
+
+        CountdownTimer().startAt(now.addSecs(100), now.addSecs(-100));
+
+        CountdownTimer next;
+        QVERIFY(next.resume());
+        QVERIFY(next.running());
+        QCOMPARE(next.target(), now.addSecs(100));
+        QVERIFY(qAbs(next.progress() - 0.5) < 0.01);
+
+        next.stop();
+        QVERIFY(!CountdownTimer().resume());
+    }
+
+    void resumesWithTheMessageWhenItIsOver()
+    {
+        CountdownTimer timer;
+
+        timer.setFinishedText(u"Over"_s);
+        timer.startAt(QDateTime::currentDateTime().addMSecs(100));
+        // Without an event loop `timer` does not notice, like a program that has been ended.
+        QTest::qSleep(1200);
+
+        CountdownTimer next;
+        QVERIFY(next.resume());
+        QTRY_COMPARE_WITH_TIMEOUT(next.text(), u"Over"_s, 3000);
+        QVERIFY(!next.running());
+        QVERIFY(!CountdownTimer().resume());
+    }
 };
 
-QTEST_APPLESS_MAIN(CountdownTimerTest)
+QTEST_GUILESS_MAIN(CountdownTimerTest)
 #include "countdowntimertest.moc"
