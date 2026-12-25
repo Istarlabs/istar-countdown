@@ -22,6 +22,13 @@ ndk = "~/Android/Sdk/ndk/30.0.16248370"
 # The adb the MAUI projects use too: one server, not two that restart each other. Fedora's is no longer installed.
 adb = "~/dev/tools/Google/Android/SDK/platform-tools/adb"
 
+# emulator.py, with the .apk of `cpp.py android build --emulator`. The AVD is PersonalMediRecords' and MangaManager's too:
+# `start --discard` leaves no trace in it. It lies in their SDK, not in the one this app is built with.
+[android.emulator]
+avd = "PMR_Test"
+pin = "1234"
+sdk = "~/dev/tools/Google/Android/SDK"
+
 # `cpp.py android publish`: the release .apk, signed with this key, into the house's F-Droid repository
 # (homelab wiki tower/fdroid-repo).
 [android.signing]
