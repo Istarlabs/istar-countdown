@@ -14,6 +14,7 @@ qt_add_qml_module(istar-countdown
         qml/AboutAppPage.qml
         qml/CountdownDialog.qml
         qml/CountdownsPage.qml
+        qml/DateField.qml
         qml/GradientText.qml
         qml/Main.qml
         qml/NotificationHint.qml
