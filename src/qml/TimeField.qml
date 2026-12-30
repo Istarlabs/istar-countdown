@@ -14,6 +14,8 @@ ColumnLayout {
 
     required property string label
     property date value
+    // False while the typed text is no time.
+    readonly property bool valid: parse(typed.text) !== null
 
     signal edited(date time)
 
@@ -38,26 +40,30 @@ ColumnLayout {
         typed.text = Qt.formatTime(root.value, "hh:mm");
     }
 
+    // Takes the typed text over, on leaving the field and before a dialog saves: a button pressed with its Alt key does
+    // not take the focus. Text that is no time goes back to the last valid one.
+    function commit() {
+        const time = parse(typed.text);
+
+        if (time !== null) {
+            edited(time);
+        }
+
+        show();
+    }
+
     onValueChanged: show()
     Component.onCompleted: show()
 
     FormCard.FormTextFieldDelegate {
         id: typed
 
+        objectName: "typed"
         visible: !Kirigami.Settings.isMobile
         label: root.label
         inputMethodHints: Qt.ImhPreferNumbers
 
-        // Text that is no time goes back to the last valid one.
-        onEditingFinished: {
-            const time = root.parse(text);
-
-            if (time !== null) {
-                root.edited(time);
-            }
-
-            root.show();
-        }
+        onEditingFinished: root.commit()
     }
 
     FormCard.FormDateTimeDelegate {

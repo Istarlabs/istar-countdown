@@ -18,3 +18,8 @@ add_countdown_test(countdowntimertest ${SRC}/countdowntimer.cpp ${SRC}/countdown
     ${SRC}/occurrence.cpp ${SRC}/occurrence.h)
 add_countdown_test(countdownmodeltest ${SRC}/countdownmodel.cpp ${SRC}/countdownmodel.h
     ${SRC}/occurrence.cpp ${SRC}/occurrence.h)
+
+# The form fields have no C++ of the program behind them, so Qt's own runner loads them from the sources.
+find_program(QMLTESTRUNNER NAMES qmltestrunner-qt6 qmltestrunner HINTS ${QT6_INSTALL_PREFIX}/${QT6_INSTALL_BINS} REQUIRED)
+add_test(NAME fieldstest COMMAND ${QMLTESTRUNNER} -input ${CMAKE_CURRENT_SOURCE_DIR}/tst_fields.qml)
+set_tests_properties(fieldstest PROPERTIES ENVIRONMENT QT_QPA_PLATFORM=offscreen)

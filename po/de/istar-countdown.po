@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: istar-countdown\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 19:51+0100\n"
+"POT-Creation-Date: 2026-12-25 20:17+0100\n"
 "PO-Revision-Date: 2026-11-01 17:30+0100\n"
 "Last-Translator: Pascal Klose <istarlabs_dev@proton.me>\n"
 "Language-Team: German\n"
@@ -25,7 +25,7 @@ msgid_plural "%1 days %2"
 msgstr[0] "%1 Tag %2"
 msgstr[1] "%1 Tage %2"
 
-#: src/countdowntimer.cpp:243 src/qml/CountdownDialog.qml:23
+#: src/countdowntimer.cpp:243 src/qml/CountdownDialog.qml:24
 #, kde-format
 msgid "Let's go!"
 msgstr "Los geht's!"
@@ -81,76 +81,81 @@ msgstr "Jedes Jahr"
 msgid "Birthday"
 msgstr "Geburtstag"
 
-#: src/qml/CountdownDialog.qml:47 src/qml/CountdownsPage.qml:39
+#: src/qml/CountdownDialog.qml:48 src/qml/CountdownsPage.qml:39
 #, kde-format
 msgid "Add Countdown"
 msgstr "Countdown hinzufügen"
 
-#: src/qml/CountdownDialog.qml:47
+#: src/qml/CountdownDialog.qml:48
 #, kde-format
 msgid "Edit Countdown"
 msgstr "Countdown bearbeiten"
 
-#: src/qml/CountdownDialog.qml:70
+#: src/qml/CountdownDialog.qml:73
 #, kde-format
 msgid "Countdown name"
 msgstr "Name des Countdowns"
 
-#: src/qml/CountdownDialog.qml:78
+#: src/qml/CountdownDialog.qml:79
 #, kde-format
-msgid "Date and time"
-msgstr "Datum und Uhrzeit"
+msgid "Date"
+msgstr "Datum"
 
-#: src/qml/CountdownDialog.qml:86
+#: src/qml/CountdownDialog.qml:89
+#, kde-format
+msgid "Time"
+msgstr "Uhrzeit"
+
+#: src/qml/CountdownDialog.qml:99
 #, kde-format
 msgid "Occurrence"
 msgstr "Wiederholung"
 
-#: src/qml/CountdownDialog.qml:95 src/qml/TimerPage.qml:83
+#: src/qml/CountdownDialog.qml:108 src/qml/TimerPage.qml:83
 #, kde-format
 msgid "Message when it is over"
 msgstr "Nachricht zum Ende"
 
-#: src/qml/CountdownsPage.qml:21 src/qml/Main.qml:121
+#: src/qml/CountdownsPage.qml:21 src/qml/Main.qml:132
 #, kde-format
 msgid "Countdowns"
 msgstr "Countdowns"
 
-#: src/qml/CountdownsPage.qml:70 src/qml/CountdownsPage.qml:163
+#: src/qml/CountdownsPage.qml:69 src/qml/CountdownsPage.qml:173
 #: src/qml/TimerPage.qml:72
 #, kde-format
 msgid "Start"
 msgstr "Starten"
 
-#: src/qml/CountdownsPage.qml:76 src/qml/CountdownsPage.qml:171
+#: src/qml/CountdownsPage.qml:79 src/qml/CountdownsPage.qml:181
 #, kde-format
 msgid "Edit"
 msgstr "Bearbeiten"
 
-#: src/qml/CountdownsPage.qml:82 src/qml/CountdownsPage.qml:179
+#: src/qml/CountdownsPage.qml:89 src/qml/CountdownsPage.qml:189
 #, kde-format
 msgid "Delete"
 msgstr "Löschen"
 
-#: src/qml/CountdownsPage.qml:109
+#: src/qml/CountdownsPage.qml:120
 #, kde-format
 msgctxt "date and time, then how often it repeats"
 msgid "%1 · %2"
 msgstr "%1 · %2"
 
-#: src/qml/CountdownsPage.qml:149
+#: src/qml/CountdownsPage.qml:159
 #, kde-format
 msgctxt "%1 is the name of a countdown"
 msgid "More actions for %1"
 msgstr "Weitere Aktionen für %1"
 
-#: src/qml/CountdownsPage.qml:180
+#: src/qml/CountdownsPage.qml:190
 #, kde-format
 msgctxt "%1 is a key"
 msgid "Delete (%1)"
 msgstr "Löschen (%1)"
 
-#: src/qml/CountdownsPage.qml:191
+#: src/qml/CountdownsPage.qml:201
 #, kde-format
 msgid "No countdowns yet"
 msgstr "Noch keine Countdowns"
@@ -165,17 +170,17 @@ msgstr "Countdown „%1“ gelöscht"
 msgid "Undo"
 msgstr "Rückgängig"
 
-#: src/qml/Main.qml:127 src/qml/TimerPage.qml:16
+#: src/qml/Main.qml:138 src/qml/TimerPage.qml:16
 #, kde-format
 msgid "Timer"
 msgstr "Timer"
 
-#: src/qml/Main.qml:133 src/qml/WorkTimePage.qml:17
+#: src/qml/Main.qml:144 src/qml/WorkTimePage.qml:17
 #, kde-format
 msgid "Working Time"
 msgstr "Arbeitszeit"
 
-#: src/qml/Main.qml:139
+#: src/qml/Main.qml:150
 #, kde-format
 msgid "About Istar Countdown"
 msgstr "Über Istar Countdown"
@@ -184,7 +189,9 @@ msgstr "Über Istar Countdown"
 #, kde-format
 msgid ""
 "Notifications are off, so nothing will tell you when the countdown is over."
-msgstr "Benachrichtigungen sind aus, daher sagt dir nichts, wann der Countdown vorbei ist."
+msgstr ""
+"Benachrichtigungen sind aus, daher sagt dir nichts, wann der Countdown "
+"vorbei ist."
 
 #: src/qml/NotificationHint.qml:16
 #, kde-format
@@ -306,6 +313,10 @@ msgstr "Pause hinzufügen"
 msgctxt "worked time"
 msgid "%1 h %2 min"
 msgstr "%1 Std. %2 Min."
+
+#, kde-format
+#~ msgid "Date and time"
+#~ msgstr "Datum und Uhrzeit"
 
 #, kde-format
 #~ msgid "Delete Countdown"

@@ -14,11 +14,12 @@ FormCard.FormCardDialog {
 
     // -1 while a new countdown is being entered.
     property int row: -1
+    property date dateTime
 
     function openNew() {
         row = -1;
         nameField.text = "";
-        dateField.value = new Date();
+        dateTime = new Date();
         occurrenceField.currentIndex = 0;
         messageField.text = i18n("Let's go!");
         open();
@@ -27,7 +28,7 @@ FormCard.FormCardDialog {
     function openEdit(index, name, dateTime, occurrence, message) {
         row = index;
         nameField.text = name;
-        dateField.value = dateTime;
+        dialog.dateTime = dateTime;
         occurrenceField.currentIndex = occurrence;
         messageField.text = message;
         open();
@@ -55,14 +56,16 @@ FormCard.FormCardDialog {
     }
 
     onAccepted: {
+        timeField.commit();
+
         if (row < 0) {
-            countdowns.add(nameField.text, dateField.value, occurrenceField.currentIndex, messageField.text);
+            countdowns.add(nameField.text, dateTime, occurrenceField.currentIndex, messageField.text);
         } else {
-            countdowns.update(row, nameField.text, dateField.value, occurrenceField.currentIndex, messageField.text);
+            countdowns.update(row, nameField.text, dateTime, occurrenceField.currentIndex, messageField.text);
         }
     }
 
-    Component.onCompleted: standardButton(QQC2.Dialog.Save).enabled = Qt.binding(() => nameField.text.length > 0)
+    Component.onCompleted: standardButton(QQC2.Dialog.Save).enabled = Qt.binding(() => nameField.text.length > 0 && timeField.valid)
 
     FormCard.FormTextFieldDelegate {
         id: nameField
@@ -72,10 +75,20 @@ FormCard.FormCardDialog {
 
     FormCard.FormDelegateSeparator {}
 
-    FormCard.FormDateTimeDelegate {
-        id: dateField
+    DateField {
+        text: i18n("Date")
+        value: dialog.dateTime
+        onEdited: day => dialog.dateTime = day
+    }
 
-        text: i18n("Date and time")
+    FormCard.FormDelegateSeparator {}
+
+    TimeField {
+        id: timeField
+
+        label: i18n("Time")
+        value: dialog.dateTime
+        onEdited: time => dialog.dateTime = time
     }
 
     FormCard.FormDelegateSeparator {}

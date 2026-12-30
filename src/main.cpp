@@ -194,10 +194,8 @@ int main(int argc, char* argv[])
     const KDBusService service(KDBusService::Unique);
 #endif
 
-#ifndef Q_OS_ANDROID
-    // Android takes the launcher icon from the APK.
+    // On Android too, where the launcher icon comes from the APK: the About page draws this one.
     QGuiApplication::setWindowIcon(QIcon::fromTheme(u"chronometer"_s));
-#endif
 
     // Without a style a session that is not Plasma gets Fusion; on Android Breeze follows the phone's light and dark
     // setting, where Kirigami would otherwise stay light. Vulkan before the first window exists.
