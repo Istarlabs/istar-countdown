@@ -78,12 +78,26 @@ else()
     # staging root is a step of `cpp.py android build`. BREEZEICONS_DIR points at a breeze-icons
     # checkout; without it the macro clones one into the build directory.
     # The first four are the ones the Breeze style draws its spin boxes and arrows with (see
-    # qqc2-breeze-style's SpinBoxIndicator); without them the buttons beside the number are empty.
+    # qqc2-breeze-style's SpinBoxIndicator); without them the buttons beside the number are empty. Up to the
+    # empty line follow the names that dialog buttons, Kirigami Addons' form fields and its About page draw: a
+    # name that is not packed is an empty gap, without a message.
     kirigami_package_breeze_icons(ICONS
         arrow-down
         arrow-left
         arrow-right
         arrow-up
+        applications-development-symbolic
+        clock-symbolic
+        code-context-symbolic
+        color-picker
+        dialog-cancel
+        dialog-ok
+        document-save
+        edit-cut
+        edit-paste
+        edit-symbolic
+        license-symbolic
+
         appointment-new
         chronometer
         chronometer-pause
