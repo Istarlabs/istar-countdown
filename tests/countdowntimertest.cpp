@@ -3,6 +3,9 @@
 
 #include "countdowntimer.h"
 
+#include <KConfigGroup>
+#include <KSharedConfig>
+
 #include <QStandardPaths>
 #include <QTest>
 
@@ -91,6 +94,85 @@ private Q_SLOTS:
         QTRY_COMPARE_WITH_TIMEOUT(next.text(), u"Over"_s, 3000);
         QVERIFY(!next.running());
         QVERIFY(!CountdownTimer().resume());
+    }
+
+    void showsTheEffectForItsTime()
+    {
+        const int fireworks = static_cast<int>(Effect::Fireworks);
+        CountdownTimer timer;
+
+        timer.startCountdown(QDateTime::currentDateTime().addMSecs(200), 0, u"Over"_s, fireworks, 3);
+        QCOMPARE(timer.shownEffect(), 0);
+        QTRY_COMPARE_WITH_TIMEOUT(timer.shownEffect(), fireworks, 3000);
+        QVERIFY(timer.target().msecsTo(QDateTime::currentDateTime()) < 3000);
+        QTRY_COMPARE_WITH_TIMEOUT(timer.shownEffect(), 0, 4000);
+        // Counted from the end of the countdown, not from when it was noticed.
+        QVERIFY(qAbs(timer.target().msecsTo(QDateTime::currentDateTime()) - 3000) < 300);
+        QCOMPARE(timer.text(), u"Over"_s);
+    }
+
+    void anEffectCanBeEnded()
+    {
+        const int tree = static_cast<int>(Effect::ChristmasTree);
+        CountdownTimer timer;
+
+        timer.startCountdown(QDateTime::currentDateTime().addMSecs(200), 0, u"Over"_s, tree, UntilClosed);
+        QTRY_COMPARE_WITH_TIMEOUT(timer.shownEffect(), tree, 3000);
+        timer.endEffect();
+        QCOMPARE(timer.shownEffect(), 0);
+    }
+
+    void resumesWithWhatIsLeftOfTheEffect_data()
+    {
+        QTest::addColumn<int>("endedAgo");
+        QTest::addColumn<int>("seconds");
+        QTest::addColumn<bool>("shown");
+
+        QTest::newRow("still on") << 20 << 30 << true;
+        QTest::newRow("time is up") << 40 << 30 << false;
+        QTest::newRow("until closed") << 4000 << UntilClosed << true;
+    }
+
+    void resumesWithWhatIsLeftOfTheEffect()
+    {
+        QFETCH(int, endedAgo);
+        QFETCH(int, seconds);
+        QFETCH(bool, shown);
+
+        const QDateTime end = QDateTime::currentDateTime().addSecs(-endedAgo);
+
+        {
+            CountdownTimer ended;
+            ended.startCountdown(QDateTime::currentDateTime().addSecs(100), 0, u"Over"_s,
+                                 static_cast<int>(Effect::Presents), seconds);
+        }
+
+        // As if the program had been gone when it ended.
+        KConfigGroup group = KSharedConfig::openConfig()->group(u"Timer"_s);
+        group.writeEntry("RunningFrom", end.addSecs(-60).toMSecsSinceEpoch());
+        group.writeEntry("RunningUntil", end.toMSecsSinceEpoch());
+
+        CountdownTimer next;
+        QVERIFY(next.resume());
+        QCOMPARE(next.shownEffect(), shown ? static_cast<int>(Effect::Presents) : 0);
+    }
+
+    void noEffectWithoutASavedCountdown()
+    {
+        CountdownTimer timer;
+
+        // Over before it was started.
+        timer.startCountdown(QDateTime::currentDateTime().addSecs(-5), 0, u"Over"_s,
+                             static_cast<int>(Effect::Fireworks), 30);
+        QVERIFY(!timer.running());
+        QCOMPARE(timer.shownEffect(), 0);
+
+        // A quick countdown after one with an effect.
+        timer.startCountdown(QDateTime::currentDateTime().addSecs(100), 0, u"Over"_s,
+                             static_cast<int>(Effect::Fireworks), 30);
+        timer.startAt(QDateTime::currentDateTime().addMSecs(200));
+        QTRY_VERIFY_WITH_TIMEOUT(!timer.running(), 3000);
+        QCOMPARE(timer.shownEffect(), 0);
     }
 };
 

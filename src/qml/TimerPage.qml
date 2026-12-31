@@ -13,6 +13,9 @@ Kirigami.ScrollablePage {
 
     required property CountdownTimer countdownTimer
 
+    // It takes the place of everything else on the page, until it has faded out.
+    readonly property bool effectVisible: effectScene.opacity > 0
+
     title: i18n("Timer")
 
     actions: [
@@ -21,6 +24,14 @@ Kirigami.ScrollablePage {
             icon.name: "chronometer-pause"
             visible: page.countdownTimer.running
             onTriggered: page.countdownTimer.stop()
+        },
+        Kirigami.Action {
+            text: i18n("End Effect")
+            icon.name: "window-close"
+            shortcut: "Esc"
+            enabled: page.countdownTimer.shownEffect > 0
+            visible: enabled
+            onTriggered: page.countdownTimer.endEffect()
         }
     ]
 
@@ -39,8 +50,38 @@ Kirigami.ScrollablePage {
     ColumnLayout {
         spacing: Kirigami.Units.gridUnit
 
+        EffectScene {
+            id: effectScene
+
+            Layout.fillWidth: true
+            Layout.preferredHeight: page.flickable.height - page.topPadding - page.bottomPadding
+            visible: opacity > 0
+            opacity: page.countdownTimer.shownEffect > 0 ? 1 : 0
+            message: page.countdownTimer.finishedText
+
+            // The scene stays while it fades out.
+            Binding on effect {
+                when: page.countdownTimer.shownEffect > 0
+                value: page.countdownTimer.shownEffect
+                restoreMode: Binding.RestoreNone
+            }
+
+            onOpacityChanged: {
+                if (opacity === 0) {
+                    effect = 0;
+                }
+            }
+
+            Behavior on opacity {
+                NumberAnimation {
+                    duration: effectScene.still ? 0 : 1000
+                }
+            }
+        }
+
         GradientText {
             Layout.fillWidth: true
+            visible: !page.effectVisible
             Layout.preferredHeight: Kirigami.Units.gridUnit * 8
             text: page.countdownTimer.text
             startColor: page.countdownTimer.startColor
@@ -57,6 +98,7 @@ Kirigami.ScrollablePage {
         // A quick countdown without saving one first.
         FormCard.FormCard {
             Layout.fillWidth: true
+            visible: !page.effectVisible
 
             TimeField {
                 id: untilField
@@ -78,6 +120,7 @@ Kirigami.ScrollablePage {
 
         FormCard.FormCard {
             Layout.fillWidth: true
+            visible: !page.effectVisible
 
             FormCard.FormTextFieldDelegate {
                 label: i18n("Message when it is over")

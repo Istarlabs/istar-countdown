@@ -71,6 +71,10 @@ namespace IstarCountdown
                 return occurrenceIcon(entry.occurrence);
             case MessageRole:
                 return entry.message;
+            case EffectRole:
+                return static_cast<int>(entry.effect);
+            case EffectSecondsRole:
+                return entry.effectSeconds;
             default:
                 return {};
         }
@@ -85,6 +89,8 @@ namespace IstarCountdown
             {OccurrenceTextRole, "occurrenceText"},
             {IconRole, "iconName"},
             {MessageRole, "message"},
+            {EffectRole, "effect"},
+            {EffectSecondsRole, "effectSeconds"},
         };
     }
 
@@ -96,11 +102,36 @@ namespace IstarCountdown
         {
             labels.append(occurrenceLabel(static_cast<Occurrence>(i)));
         }
+
         return labels;
     }
 
+    QStringList CountdownModel::effectLabels() const
+    {
+        QStringList labels;
+
+        for (int i = 0; i < EffectCount; ++i)
+        {
+            labels.append(effectLabel(static_cast<Effect>(i)));
+        }
+
+        return labels;
+    }
+
+    QStringList CountdownModel::effectGreetings() const
+    {
+        QStringList greetings;
+
+        for (int i = 0; i < EffectCount; ++i)
+        {
+            greetings.append(effectGreeting(static_cast<Effect>(i)));
+        }
+
+        return greetings;
+    }
+
     CountdownModel::Entry CountdownModel::makeEntry(const QString& name, const QDateTime& dateTime, int occurrence,
-                                                    const QString& message)
+                                                    const QString& message, int effect, int effectSeconds)
     {
         // The pickers have no seconds, so a countdown is to a whole minute: the seconds of the moment it
         // was entered are not part of what anyone chose, and would show up in the list and the clock.
@@ -111,28 +142,34 @@ namespace IstarCountdown
             wholeMinute.setTime(QTime(dateTime.time().hour(), dateTime.time().minute()));
         }
 
-        return {.name = name, .dateTime = wholeMinute, .occurrence = occurrenceFrom(occurrence), .message = message};
+        return {.name = name,
+                .dateTime = wholeMinute,
+                .occurrence = occurrenceFrom(occurrence),
+                .message = message,
+                .effect = effectFrom(effect),
+                .effectSeconds = std::max(effectSeconds, UntilClosed)};
     }
 
-    void CountdownModel::add(const QString& name, const QDateTime& dateTime, int occurrence, const QString& message)
+    void CountdownModel::add(const QString& name, const QDateTime& dateTime, int occurrence, const QString& message,
+                             int effect, int effectSeconds)
     {
         const int row = static_cast<int>(m_entries.size());
 
         beginInsertRows({}, row, row);
-        m_entries.append(makeEntry(name, dateTime, occurrence, message));
+        m_entries.append(makeEntry(name, dateTime, occurrence, message, effect, effectSeconds));
         endInsertRows();
         save();
     }
 
     void CountdownModel::update(int row, const QString& name, const QDateTime& dateTime, int occurrence,
-                                const QString& message)
+                                const QString& message, int effect, int effectSeconds)
     {
         if (row < 0 || row >= m_entries.size())
         {
             return;
         }
 
-        m_entries.replace(row, makeEntry(name, dateTime, occurrence, message));
+        m_entries.replace(row, makeEntry(name, dateTime, occurrence, message, effect, effectSeconds));
         Q_EMIT dataChanged(index(row), index(row));
         save();
     }
@@ -192,7 +229,9 @@ namespace IstarCountdown
 
             m_entries.append(makeEntry(object.value(u"name"_s).toString(),
                                        QDateTime::fromString(object.value(u"dateTime"_s).toString(), Qt::ISODate),
-                                       object.value(u"occurrence"_s).toInt(), object.value(u"message"_s).toString()));
+                                       object.value(u"occurrence"_s).toInt(), object.value(u"message"_s).toString(),
+                                       object.value(u"effect"_s).toInt(),
+                                       object.value(u"effectSeconds"_s).toInt(DefaultEffectSeconds)));
         }
     }
 
@@ -207,6 +246,8 @@ namespace IstarCountdown
                 {u"dateTime"_s, entry.dateTime.toString(Qt::ISODate)},
                 {u"occurrence"_s, static_cast<int>(entry.occurrence)},
                 {u"message"_s, entry.message},
+                {u"effect"_s, static_cast<int>(entry.effect)},
+                {u"effectSeconds"_s, entry.effectSeconds},
             });
         }
 

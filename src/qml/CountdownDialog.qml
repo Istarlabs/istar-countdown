@@ -16,20 +16,39 @@ FormCard.FormCardDialog {
     property int row: -1
     property date dateTime
 
+    // Until the user closes it is UntilClosed of effect.h.
+    readonly property var durations: [10, 30, 60, 300, 0]
+
+    function setEffect(effect, seconds) {
+        effectField.currentIndex = effect;
+        durationField.currentIndex = Math.max(0, durations.indexOf(seconds));
+    }
+
+    // Only in place of another suggestion: what the user wrote stays.
+    function suggestMessage(effect) {
+        const greetings = countdowns.effectGreetings;
+
+        if (messageField.text === "" || greetings.includes(messageField.text)) {
+            messageField.text = greetings[effect];
+        }
+    }
+
     function openNew() {
         row = -1;
         nameField.text = "";
         dateTime = new Date();
         occurrenceField.currentIndex = 0;
-        messageField.text = i18n("Let's go!");
+        setEffect(0, 30);
+        messageField.text = countdowns.effectGreetings[0];
         open();
     }
 
-    function openEdit(index, name, dateTime, occurrence, message) {
+    function openEdit(index, name, dateTime, occurrence, message, effect, effectSeconds) {
         row = index;
         nameField.text = name;
         dialog.dateTime = dateTime;
         occurrenceField.currentIndex = occurrence;
+        setEffect(effect, effectSeconds);
         messageField.text = message;
         open();
     }
@@ -58,10 +77,12 @@ FormCard.FormCardDialog {
     onAccepted: {
         timeField.commit();
 
+        const values = [nameField.text, dateTime, occurrenceField.currentIndex, messageField.text, effectField.currentIndex, durations[durationField.currentIndex]];
+
         if (row < 0) {
-            countdowns.add(nameField.text, dateTime, occurrenceField.currentIndex, messageField.text);
+            countdowns.add(...values);
         } else {
-            countdowns.update(row, nameField.text, dateTime, occurrenceField.currentIndex, messageField.text);
+            countdowns.update(row, ...values);
         }
     }
 
@@ -102,9 +123,43 @@ FormCard.FormCardDialog {
 
     FormCard.FormDelegateSeparator {}
 
+    FormCard.FormComboBoxDelegate {
+        id: effectField
+
+        text: i18n("Effect when it is over")
+        model: dialog.countdowns.effectLabels
+        onActivated: index => dialog.suggestMessage(index)
+
+        trailing: QQC2.Button {
+            text: i18n("Preview")
+            icon.name: "media-playback-start"
+            enabled: effectField.currentIndex > 0
+            onClicked: preview.play(effectField.currentIndex, effectField.currentText, messageField.text)
+        }
+    }
+
+    FormCard.FormDelegateSeparator {
+        visible: durationField.visible
+    }
+
+    FormCard.FormComboBoxDelegate {
+        id: durationField
+
+        visible: effectField.currentIndex > 0
+        text: i18n("Show the effect for")
+        // In the order of `durations`.
+        model: [i18n("10 seconds"), i18n("30 seconds"), i18n("1 minute"), i18n("5 minutes"), i18n("Until I close it")]
+    }
+
+    FormCard.FormDelegateSeparator {}
+
     FormCard.FormTextFieldDelegate {
         id: messageField
 
         label: i18n("Message when it is over")
+    }
+
+    EffectPreview {
+        id: preview
     }
 }

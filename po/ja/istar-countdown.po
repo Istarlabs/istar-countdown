@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: istar-countdown\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 20:17+0100\n"
+"POT-Creation-Date: 2026-12-30 20:49+0100\n"
 "PO-Revision-Date: 2026-11-01 17:30+0100\n"
 "Last-Translator: Pascal Klose <istarlabs_dev@proton.me>\n"
 "Language-Team: Japanese\n"
@@ -18,34 +18,69 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #. i18n: %1 is a number of days, %2 the remaining time of day as hh:mm:ss
-#: src/countdowntimer.cpp:59
+#: src/countdowntimer.cpp:62
 #, kde-format
 msgid "%1 day %2"
 msgid_plural "%1 days %2"
 msgstr[0] "%1日 %2"
 
-#: src/countdowntimer.cpp:243 src/qml/CountdownDialog.qml:24
+#: src/countdowntimer.cpp:304 src/effect.cpp:36
 #, kde-format
 msgid "Let's go!"
 msgstr "始めましょう！"
 
+#: src/effect.cpp:20
+#, kde-format
+msgid "No effect"
+msgstr "エフェクトなし"
+
+#: src/effect.cpp:22
+#, kde-format
+msgid "Fireworks"
+msgstr "花火"
+
+#: src/effect.cpp:24
+#, kde-format
+msgid "Christmas tree"
+msgstr "クリスマスツリー"
+
+#: src/effect.cpp:26
+#, kde-format
+msgid "Presents"
+msgstr "プレゼント"
+
+#: src/effect.cpp:38
+#, kde-format
+msgid "Happy New Year!"
+msgstr "明けましておめでとう！"
+
+#: src/effect.cpp:40
+#, kde-format
+msgid "Merry Christmas"
+msgstr "メリークリスマス"
+
+#: src/effect.cpp:42
+#, kde-format
+msgid "Happy birthday!"
+msgstr "お誕生日おめでとう！"
+
 #: src/main.cpp:88 src/main.cpp:93 src/main.cpp:114 src/main.cpp:127
-#: src/main.cpp:182 src/qml/Main.qml:14
+#: src/main.cpp:184 src/qml/Main.qml:14
 #, kde-format
 msgid "Istar Countdown"
 msgstr "Istar Countdown"
 
-#: src/main.cpp:147 src/phone.cpp:58
+#: src/main.cpp:148 src/phone.cpp:58
 #, kde-format
 msgid "Countdown finished"
 msgstr "カウントダウン終了"
 
-#: src/main.cpp:151
+#: src/main.cpp:152
 #, kde-format
 msgid "Show"
 msgstr "表示"
 
-#: src/main.cpp:184
+#: src/main.cpp:186
 #, kde-format
 msgid "Countdowns, a timer and a working-time calculator"
 msgstr "カウントダウン、タイマー、勤務時間の計算"
@@ -80,81 +115,121 @@ msgstr "毎年"
 msgid "Birthday"
 msgstr "誕生日"
 
-#: src/qml/CountdownDialog.qml:48 src/qml/CountdownsPage.qml:39
+#: src/qml/CountdownDialog.qml:67 src/qml/CountdownsPage.qml:42
 #, kde-format
 msgid "Add Countdown"
 msgstr "カウントダウンを追加"
 
-#: src/qml/CountdownDialog.qml:48
+#: src/qml/CountdownDialog.qml:67
 #, kde-format
 msgid "Edit Countdown"
 msgstr "カウントダウンを編集"
 
-#: src/qml/CountdownDialog.qml:73
+#: src/qml/CountdownDialog.qml:94
 #, kde-format
 msgid "Countdown name"
 msgstr "カウントダウン名"
 
-#: src/qml/CountdownDialog.qml:79
+#: src/qml/CountdownDialog.qml:100
 #, kde-format
 msgid "Date"
 msgstr "日付"
 
-#: src/qml/CountdownDialog.qml:89
+#: src/qml/CountdownDialog.qml:110
 #, kde-format
 msgid "Time"
 msgstr "時刻"
 
-#: src/qml/CountdownDialog.qml:99
+#: src/qml/CountdownDialog.qml:120
 #, kde-format
 msgid "Occurrence"
 msgstr "繰り返し"
 
-#: src/qml/CountdownDialog.qml:108 src/qml/TimerPage.qml:83
+#: src/qml/CountdownDialog.qml:129
+#, kde-format
+msgid "Effect when it is over"
+msgstr "終了時のエフェクト"
+
+#: src/qml/CountdownDialog.qml:134
+#, kde-format
+msgid "Preview"
+msgstr "プレビュー"
+
+#: src/qml/CountdownDialog.qml:149
+#, kde-format
+msgid "Show the effect for"
+msgstr "エフェクトの表示時間"
+
+#: src/qml/CountdownDialog.qml:151
+#, kde-format
+msgid "1 minute"
+msgstr "1分"
+
+#: src/qml/CountdownDialog.qml:151
+#, kde-format
+msgid "10 seconds"
+msgstr "10秒"
+
+#: src/qml/CountdownDialog.qml:151
+#, kde-format
+msgid "30 seconds"
+msgstr "30秒"
+
+#: src/qml/CountdownDialog.qml:151
+#, kde-format
+msgid "5 minutes"
+msgstr "5分"
+
+#: src/qml/CountdownDialog.qml:151
+#, kde-format
+msgid "Until I close it"
+msgstr "閉じるまで"
+
+#: src/qml/CountdownDialog.qml:159 src/qml/TimerPage.qml:126
 #, kde-format
 msgid "Message when it is over"
 msgstr "終了時のメッセージ"
 
-#: src/qml/CountdownsPage.qml:21 src/qml/Main.qml:132
+#: src/qml/CountdownsPage.qml:24 src/qml/Main.qml:145
 #, kde-format
 msgid "Countdowns"
 msgstr "カウントダウン"
 
-#: src/qml/CountdownsPage.qml:69 src/qml/CountdownsPage.qml:173
-#: src/qml/TimerPage.qml:72
+#: src/qml/CountdownsPage.qml:74 src/qml/CountdownsPage.qml:182
+#: src/qml/TimerPage.qml:114
 #, kde-format
 msgid "Start"
 msgstr "開始"
 
-#: src/qml/CountdownsPage.qml:79 src/qml/CountdownsPage.qml:181
+#: src/qml/CountdownsPage.qml:84 src/qml/CountdownsPage.qml:190
 #, kde-format
 msgid "Edit"
 msgstr "編集"
 
-#: src/qml/CountdownsPage.qml:89 src/qml/CountdownsPage.qml:189
+#: src/qml/CountdownsPage.qml:94 src/qml/CountdownsPage.qml:198
 #, kde-format
 msgid "Delete"
 msgstr "削除"
 
-#: src/qml/CountdownsPage.qml:120
+#: src/qml/CountdownsPage.qml:127
 #, kde-format
 msgctxt "date and time, then how often it repeats"
 msgid "%1 · %2"
 msgstr "%1 · %2"
 
-#: src/qml/CountdownsPage.qml:159
+#: src/qml/CountdownsPage.qml:168
 #, kde-format
 msgctxt "%1 is the name of a countdown"
 msgid "More actions for %1"
 msgstr "%1 のその他の操作"
 
-#: src/qml/CountdownsPage.qml:190
+#: src/qml/CountdownsPage.qml:199
 #, kde-format
 msgctxt "%1 is a key"
 msgid "Delete (%1)"
 msgstr "削除（%1）"
 
-#: src/qml/CountdownsPage.qml:201
+#: src/qml/CountdownsPage.qml:210
 #, kde-format
 msgid "No countdowns yet"
 msgstr "カウントダウンはまだありません"
@@ -169,17 +244,17 @@ msgstr "カウントダウン「%1」を削除しました"
 msgid "Undo"
 msgstr "元に戻す"
 
-#: src/qml/Main.qml:138 src/qml/TimerPage.qml:16
+#: src/qml/Main.qml:151 src/qml/TimerPage.qml:19
 #, kde-format
 msgid "Timer"
 msgstr "タイマー"
 
-#: src/qml/Main.qml:144 src/qml/WorkTimePage.qml:17
+#: src/qml/Main.qml:157 src/qml/WorkTimePage.qml:17
 #, kde-format
 msgid "Working Time"
 msgstr "勤務時間"
 
-#: src/qml/Main.qml:150
+#: src/qml/Main.qml:163
 #, kde-format
 msgid "About Istar Countdown"
 msgstr "Istar Countdown について"
@@ -195,22 +270,27 @@ msgstr "通知がオフのため、カウントダウンが終わってもお知
 msgid "Allow"
 msgstr "許可"
 
-#: src/qml/TimerPage.qml:20 src/qml/WorkTimePage.qml:37
+#: src/qml/TimerPage.qml:23 src/qml/WorkTimePage.qml:37
 #, kde-format
 msgid "Stop"
 msgstr "停止"
 
-#: src/qml/TimerPage.qml:64
+#: src/qml/TimerPage.qml:29
+#, kde-format
+msgid "End Effect"
+msgstr "エフェクトを終了"
+
+#: src/qml/TimerPage.qml:106
 #, kde-format
 msgid "Count down until"
 msgstr "終了時刻"
 
-#: src/qml/TimerPage.qml:91
+#: src/qml/TimerPage.qml:134
 #, kde-format
 msgid "Gradient start"
 msgstr "グラデーションの開始色"
 
-#: src/qml/TimerPage.qml:99
+#: src/qml/TimerPage.qml:142
 #, kde-format
 msgid "Gradient end"
 msgstr "グラデーションの終了色"

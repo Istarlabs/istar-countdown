@@ -12,6 +12,7 @@
 #include <QTime>
 
 #include <algorithm>
+#include <chrono>
 
 using namespace Qt::StringLiterals;
 
@@ -22,6 +23,8 @@ namespace
     constexpr auto FinishedTextKey = "FinishedText"_L1;
     constexpr auto StartColorKey = "StartColor"_L1;
     constexpr auto EndColorKey = "EndColor"_L1;
+    constexpr auto EffectKey = "Effect"_L1;
+    constexpr auto EffectSecondsKey = "EffectSeconds"_L1;
     constexpr auto RunningFromKey = "RunningFrom"_L1;
     constexpr auto RunningUntilKey = "RunningUntil"_L1;
 
@@ -64,6 +67,10 @@ namespace IstarCountdown
         load();
         m_ticker.setInterval(1000);
         connect(&m_ticker, &QTimer::timeout, this, &CountdownTimer::tick);
+        m_effectEnd.setSingleShot(true);
+        // The default is up to 5% early, 15 seconds of five minutes.
+        m_effectEnd.setTimerType(Qt::PreciseTimer);
+        connect(&m_effectEnd, &QTimer::timeout, this, &CountdownTimer::endEffect);
     }
 
     QString CountdownTimer::settingsGroup() const
@@ -130,6 +137,11 @@ namespace IstarCountdown
         return m_target;
     }
 
+    int CountdownTimer::shownEffect() const
+    {
+        return static_cast<int>(m_shownEffect);
+    }
+
     void CountdownTimer::setFinishedText(const QString& text)
     {
         if (text == m_finishedText)
@@ -166,17 +178,27 @@ namespace IstarCountdown
         Q_EMIT endColorChanged();
     }
 
-    void CountdownTimer::startCountdown(const QDateTime& start, int occurrence, const QString& message)
+    void CountdownTimer::startCountdown(const QDateTime& start, int occurrence, const QString& message, int effect,
+                                        int effectSeconds)
     {
         const bool known = occurrence >= 0 && occurrence < OccurrenceCount;
 
         setFinishedText(message);
-        startAt(nextOccurrence(start, known ? static_cast<Occurrence>(occurrence) : Occurrence::Once,
-                               QDateTime::currentDateTime()));
+        setEffect(effectFrom(effect), effectSeconds);
+        run(nextOccurrence(start, known ? static_cast<Occurrence>(occurrence) : Occurrence::Once,
+                           QDateTime::currentDateTime()),
+            {});
     }
 
     void CountdownTimer::startAt(const QDateTime& target, const QDateTime& from)
     {
+        setEffect(Effect::None, DefaultEffectSeconds);
+        run(target, from);
+    }
+
+    void CountdownTimer::run(const QDateTime& target, const QDateTime& from)
+    {
+        endEffect();
         m_start = from.isValid() ? from : QDateTime::currentDateTime();
         m_target = target;
         remember(m_settingsGroup, RunningFromKey, m_start.toMSecsSinceEpoch());
@@ -198,6 +220,44 @@ namespace IstarCountdown
         Q_EMIT runningChanged();
     }
 
+    void CountdownTimer::endEffect()
+    {
+        m_effectEnd.stop();
+
+        if (m_shownEffect != Effect::None)
+        {
+            m_shownEffect = Effect::None;
+            Q_EMIT shownEffectChanged();
+        }
+    }
+
+    void CountdownTimer::setEffect(Effect effect, int seconds)
+    {
+        m_effect = effect;
+        m_effectSeconds = seconds;
+        remember(m_settingsGroup, EffectKey, static_cast<int>(effect));
+        remember(m_settingsGroup, EffectSecondsKey, seconds);
+    }
+
+    /// Its time counts from the end of the countdown, not from now: resume() may come here much later.
+    void CountdownTimer::showEffect()
+    {
+        const qint64 left = QDateTime::currentDateTime().msecsTo(m_target.addSecs(m_effectSeconds));
+
+        if (m_effect == Effect::None || (m_effectSeconds != UntilClosed && left <= 0))
+        {
+            return;
+        }
+
+        if (m_effectSeconds != UntilClosed)
+        {
+            m_effectEnd.start(std::chrono::milliseconds(left));
+        }
+
+        m_shownEffect = m_effect;
+        Q_EMIT shownEffectChanged();
+    }
+
     bool CountdownTimer::resume()
     {
         const KConfigGroup group = settings(m_settingsGroup);
@@ -208,8 +268,8 @@ namespace IstarCountdown
             return false;
         }
 
-        startAt(QDateTime::fromMSecsSinceEpoch(until),
-                QDateTime::fromMSecsSinceEpoch(group.readEntry(RunningFromKey, qint64{0})));
+        run(QDateTime::fromMSecsSinceEpoch(until),
+            QDateTime::fromMSecsSinceEpoch(group.readEntry(RunningFromKey, qint64{0})));
 
         return true;
     }
@@ -226,6 +286,7 @@ namespace IstarCountdown
             // A one-off started after its date is over at once; that is no news worth a popup.
             if (m_start < m_target)
             {
+                showEffect();
                 Q_EMIT finished();
             }
 
@@ -243,6 +304,8 @@ namespace IstarCountdown
         m_finishedText = group.readEntry(FinishedTextKey, i18n("Let's go!"));
         m_startColor = group.readEntry(StartColorKey, QColor(0x3C, 0xA1, 0xDD));
         m_endColor = group.readEntry(EndColorKey, QColor(0x6B, 0x8C, 0xDF));
+        m_effect = effectFrom(group.readEntry(EffectKey, 0));
+        m_effectSeconds = group.readEntry(EffectSecondsKey, DefaultEffectSeconds);
     }
 
     void CountdownTimer::setText(const QString& text)

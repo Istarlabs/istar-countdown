@@ -11,6 +11,9 @@ session. The countdowns are yours to write; the big gradient timer text also wor
 - **Countdowns** - a list of named events with a date, a time, how often they repeat (once, weekly,
   every second week, monthly, yearly, birthday) and the message shown when they are over.
   Starting one counts down to its *next* occurrence.
+- **Effects** - a countdown can end with fireworks, a Christmas tree or presents, drawn in single lights with
+  the message in neon writing, for ten seconds or until they are closed. They stand still when the
+  desktop's animations are switched off.
 - **Timer** - the ticking text, filled with a two-colour gradient. The finished message and both
   colours are remembered.
 - **Working time** - start, pause and target length give the end of the day; the end can be changed
