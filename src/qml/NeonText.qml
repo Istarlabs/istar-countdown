@@ -58,6 +58,19 @@ Item {
         visible: root.outlined
         preferredRendererType: Shape.CurveRenderer
 
+        // Twice as wide, because the letters cover its inner half.
+        Outline {
+            strokeWidth: Math.max(1.1, root.size * 0.042) * 2
+            strokeColor: root.light
+        }
+
+        // Fonts such as Android's Roboto put a letter together from parts that overlap. This hides the lines inside it.
+        Outline {
+            strokeWidth: -1
+            fillColor: Kirigami.Theme.backgroundColor
+            fillRule: ShapePath.WindingFill
+        }
+
         Outline {
             strokeWidth: root.size * 0.21
             strokeColor: Qt.alpha(root.light, root.dark ? 0.1 : 0)
@@ -66,11 +79,6 @@ Item {
         Outline {
             strokeWidth: root.size * 0.12
             strokeColor: Qt.alpha(root.light, root.dark ? 0.2 : 0)
-        }
-
-        Outline {
-            strokeWidth: Math.max(1.1, root.size * 0.042)
-            strokeColor: root.light
         }
     }
 
