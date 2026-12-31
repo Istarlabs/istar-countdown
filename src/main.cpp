@@ -135,11 +135,12 @@ namespace
         }
     }
 
-    /// A notification when a countdown is over; clicking it brings the window back, from the tray too.
-    void notifyWhenFinished(QQuickWindow* window, const IstarCountdown::CountdownTimer* timer)
+    /// A notification when a countdown is over; clicking it brings the window back, from the tray too, and opens
+    /// the timer's page with `showPage`, a function of Main.qml.
+    void notifyWhenFinished(QQuickWindow* window, const IstarCountdown::CountdownTimer* timer, const char* showPage)
     {
         QObject::connect(timer, &IstarCountdown::CountdownTimer::finished, window,
-                         [window, timer]
+                         [window, timer, showPage]
                          {
                              // Deletes itself once it is closed.
                              auto* notification = new KNotification(u"countdownFinished"_s);
@@ -151,8 +152,9 @@ namespace
                              const KNotificationAction* show = notification->addDefaultAction(i18n("Show"));
 
                              QObject::connect(show, &KNotificationAction::activated, window,
-                                              [window, notification]
+                                              [window, notification, showPage]
                                               {
+                                                  QMetaObject::invokeMethod(window, showPage);
                                                   // On Wayland, raising needs the token the click hands over.
                                                   Istar::Kirigami::raiseWindow(window,
                                                                                notification->xdgActivationToken());
@@ -225,12 +227,10 @@ int main(int argc, char* argv[])
 
         addTrayIcon(window, mainTimer, workTimer);
 
-        for (const auto* timer : {mainTimer, workTimer})
+        if (mainTimer != nullptr && workTimer != nullptr)
         {
-            if (timer != nullptr)
-            {
-                notifyWhenFinished(window, timer);
-            }
+            notifyWhenFinished(window, mainTimer, "openTimer");
+            notifyWhenFinished(window, workTimer, "openWorkTime");
         }
 
         // On Wayland, raising needs the activation token the second launch passed along.

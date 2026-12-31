@@ -18,6 +18,9 @@ Kirigami.ScrollablePage {
     signal timerStarted
     signal deleteRequested(int row, string name)
 
+    // What is typed there would be lost with the page.
+    readonly property bool editing: dialog.visible
+
     title: i18n("Countdowns")
 
     // The locale's short date with a four-digit year (a birthday as "02.11.91" says nothing), then its
@@ -61,6 +64,8 @@ Kirigami.ScrollablePage {
         property date dateTime
         property int occurrence
         property string message
+        property int effect
+        property int effectSeconds
 
         ColumnLayout {
             spacing: 0
@@ -71,7 +76,7 @@ Kirigami.ScrollablePage {
                 trailingLogo.visible: false
                 onClicked: {
                     rowMenu.close();
-                    page.start(rowMenu.dateTime, rowMenu.occurrence, rowMenu.message);
+                    page.start(rowMenu.dateTime, rowMenu.occurrence, rowMenu.message, rowMenu.effect, rowMenu.effectSeconds);
                 }
             }
 
@@ -81,7 +86,7 @@ Kirigami.ScrollablePage {
                 trailingLogo.visible: false
                 onClicked: {
                     rowMenu.close();
-                    dialog.openEdit(rowMenu.row, rowMenu.name, rowMenu.dateTime, rowMenu.occurrence, rowMenu.message);
+                    dialog.openEdit(rowMenu.row, rowMenu.name, rowMenu.dateTime, rowMenu.occurrence, rowMenu.message, rowMenu.effect, rowMenu.effectSeconds);
                 }
             }
 
@@ -97,8 +102,8 @@ Kirigami.ScrollablePage {
         }
     }
 
-    function start(dateTime, occurrence, message) {
-        countdownTimer.startCountdown(dateTime, occurrence, message);
+    function start(dateTime, occurrence, message, effect, effectSeconds) {
+        countdownTimer.startCountdown(dateTime, occurrence, message, effect, effectSeconds);
         timerStarted();
     }
 
@@ -117,11 +122,13 @@ Kirigami.ScrollablePage {
             required property string occurrenceText
             required property string iconName
             required property string message
+            required property int effect
+            required property int effectSeconds
             readonly property string details: i18nc("date and time, then how often it repeats", "%1 · %2",
                                                     page.dateText(dateTime), occurrenceText)
 
             function start() {
-                page.start(dateTime, occurrence, message);
+                page.start(dateTime, occurrence, message, effect, effectSeconds);
             }
 
             function openMenu() {
@@ -130,6 +137,8 @@ Kirigami.ScrollablePage {
                 rowMenu.dateTime = dateTime;
                 rowMenu.occurrence = occurrence;
                 rowMenu.message = message;
+                rowMenu.effect = effect;
+                rowMenu.effectSeconds = effectSeconds;
                 rowMenu.open();
             }
 
@@ -180,7 +189,7 @@ Kirigami.ScrollablePage {
 
                 text: i18n("Edit")
                 icon.name: "document-edit"
-                onTriggered: dialog.openEdit(item.index, item.name, item.dateTime, item.occurrence, item.message)
+                onTriggered: dialog.openEdit(item.index, item.name, item.dateTime, item.occurrence, item.message, item.effect, item.effectSeconds)
             }
 
             Kirigami.Action {

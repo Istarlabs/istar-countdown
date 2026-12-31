@@ -12,12 +12,21 @@ qt_add_qml_module(istar-countdown
     VERSION 1.0
     QML_FILES
         qml/AboutAppPage.qml
+        qml/ArcText.qml
+        qml/ChristmasTree.qml
         qml/CountdownDialog.qml
         qml/CountdownsPage.qml
         qml/DateField.qml
+        qml/EffectPreview.qml
+        qml/EffectScene.qml
+        qml/Fireworks.qml
         qml/GradientText.qml
+        qml/Lights.qml
+        qml/lights.js
         qml/Main.qml
+        qml/NeonText.qml
         qml/NotificationHint.qml
+        qml/Presents.qml
         qml/TimeField.qml
         qml/TimerPage.qml
         qml/WorkTimePage.qml
@@ -27,6 +36,8 @@ qt_add_qml_module(istar-countdown
         countdownmodel.h
         countdowntimer.cpp
         countdowntimer.h
+        effect.cpp
+        effect.h
         occurrence.cpp
         occurrence.h
         phone.cpp
@@ -116,6 +127,7 @@ else()
         view-calendar-day
         view-calendar-month
         view-calendar-week
+        window-close
     )
 
     option(ANDROID_EMULATOR "Draw with OpenGL: the emulator has no Vulkan for an arm64 .apk" OFF)

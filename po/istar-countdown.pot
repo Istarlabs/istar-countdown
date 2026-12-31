@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: istar-countdown\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 20:17+0100\n"
+"POT-Creation-Date: 2026-12-30 20:49+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,35 +19,70 @@ msgstr ""
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
 #. i18n: %1 is a number of days, %2 the remaining time of day as hh:mm:ss
-#: src/countdowntimer.cpp:59
+#: src/countdowntimer.cpp:62
 #, kde-format
 msgid "%1 day %2"
 msgid_plural "%1 days %2"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/countdowntimer.cpp:243 src/qml/CountdownDialog.qml:24
+#: src/countdowntimer.cpp:304 src/effect.cpp:36
 #, kde-format
 msgid "Let's go!"
 msgstr ""
 
+#: src/effect.cpp:20
+#, kde-format
+msgid "No effect"
+msgstr ""
+
+#: src/effect.cpp:22
+#, kde-format
+msgid "Fireworks"
+msgstr ""
+
+#: src/effect.cpp:24
+#, kde-format
+msgid "Christmas tree"
+msgstr ""
+
+#: src/effect.cpp:26
+#, kde-format
+msgid "Presents"
+msgstr ""
+
+#: src/effect.cpp:38
+#, kde-format
+msgid "Happy New Year!"
+msgstr ""
+
+#: src/effect.cpp:40
+#, kde-format
+msgid "Merry Christmas"
+msgstr ""
+
+#: src/effect.cpp:42
+#, kde-format
+msgid "Happy birthday!"
+msgstr ""
+
 #: src/main.cpp:88 src/main.cpp:93 src/main.cpp:114 src/main.cpp:127
-#: src/main.cpp:182 src/qml/Main.qml:14
+#: src/main.cpp:184 src/qml/Main.qml:14
 #, kde-format
 msgid "Istar Countdown"
 msgstr ""
 
-#: src/main.cpp:147 src/phone.cpp:58
+#: src/main.cpp:148 src/phone.cpp:58
 #, kde-format
 msgid "Countdown finished"
 msgstr ""
 
-#: src/main.cpp:151
+#: src/main.cpp:152
 #, kde-format
 msgid "Show"
 msgstr ""
 
-#: src/main.cpp:184
+#: src/main.cpp:186
 #, kde-format
 msgid "Countdowns, a timer and a working-time calculator"
 msgstr ""
@@ -82,81 +117,121 @@ msgstr ""
 msgid "Birthday"
 msgstr ""
 
-#: src/qml/CountdownDialog.qml:48 src/qml/CountdownsPage.qml:39
+#: src/qml/CountdownDialog.qml:67 src/qml/CountdownsPage.qml:42
 #, kde-format
 msgid "Add Countdown"
 msgstr ""
 
-#: src/qml/CountdownDialog.qml:48
+#: src/qml/CountdownDialog.qml:67
 #, kde-format
 msgid "Edit Countdown"
 msgstr ""
 
-#: src/qml/CountdownDialog.qml:73
+#: src/qml/CountdownDialog.qml:94
 #, kde-format
 msgid "Countdown name"
 msgstr ""
 
-#: src/qml/CountdownDialog.qml:79
+#: src/qml/CountdownDialog.qml:100
 #, kde-format
 msgid "Date"
 msgstr ""
 
-#: src/qml/CountdownDialog.qml:89
+#: src/qml/CountdownDialog.qml:110
 #, kde-format
 msgid "Time"
 msgstr ""
 
-#: src/qml/CountdownDialog.qml:99
+#: src/qml/CountdownDialog.qml:120
 #, kde-format
 msgid "Occurrence"
 msgstr ""
 
-#: src/qml/CountdownDialog.qml:108 src/qml/TimerPage.qml:83
+#: src/qml/CountdownDialog.qml:129
+#, kde-format
+msgid "Effect when it is over"
+msgstr ""
+
+#: src/qml/CountdownDialog.qml:134
+#, kde-format
+msgid "Preview"
+msgstr ""
+
+#: src/qml/CountdownDialog.qml:149
+#, kde-format
+msgid "Show the effect for"
+msgstr ""
+
+#: src/qml/CountdownDialog.qml:151
+#, kde-format
+msgid "1 minute"
+msgstr ""
+
+#: src/qml/CountdownDialog.qml:151
+#, kde-format
+msgid "10 seconds"
+msgstr ""
+
+#: src/qml/CountdownDialog.qml:151
+#, kde-format
+msgid "30 seconds"
+msgstr ""
+
+#: src/qml/CountdownDialog.qml:151
+#, kde-format
+msgid "5 minutes"
+msgstr ""
+
+#: src/qml/CountdownDialog.qml:151
+#, kde-format
+msgid "Until I close it"
+msgstr ""
+
+#: src/qml/CountdownDialog.qml:159 src/qml/TimerPage.qml:126
 #, kde-format
 msgid "Message when it is over"
 msgstr ""
 
-#: src/qml/CountdownsPage.qml:21 src/qml/Main.qml:132
+#: src/qml/CountdownsPage.qml:24 src/qml/Main.qml:145
 #, kde-format
 msgid "Countdowns"
 msgstr ""
 
-#: src/qml/CountdownsPage.qml:69 src/qml/CountdownsPage.qml:173
-#: src/qml/TimerPage.qml:72
+#: src/qml/CountdownsPage.qml:74 src/qml/CountdownsPage.qml:182
+#: src/qml/TimerPage.qml:114
 #, kde-format
 msgid "Start"
 msgstr ""
 
-#: src/qml/CountdownsPage.qml:79 src/qml/CountdownsPage.qml:181
+#: src/qml/CountdownsPage.qml:84 src/qml/CountdownsPage.qml:190
 #, kde-format
 msgid "Edit"
 msgstr ""
 
-#: src/qml/CountdownsPage.qml:89 src/qml/CountdownsPage.qml:189
+#: src/qml/CountdownsPage.qml:94 src/qml/CountdownsPage.qml:198
 #, kde-format
 msgid "Delete"
 msgstr ""
 
-#: src/qml/CountdownsPage.qml:120
+#: src/qml/CountdownsPage.qml:127
 #, kde-format
 msgctxt "date and time, then how often it repeats"
 msgid "%1 · %2"
 msgstr ""
 
-#: src/qml/CountdownsPage.qml:159
+#: src/qml/CountdownsPage.qml:168
 #, kde-format
 msgctxt "%1 is the name of a countdown"
 msgid "More actions for %1"
 msgstr ""
 
-#: src/qml/CountdownsPage.qml:190
+#: src/qml/CountdownsPage.qml:199
 #, kde-format
 msgctxt "%1 is a key"
 msgid "Delete (%1)"
 msgstr ""
 
-#: src/qml/CountdownsPage.qml:201
+#: src/qml/CountdownsPage.qml:210
 #, kde-format
 msgid "No countdowns yet"
 msgstr ""
@@ -171,17 +246,17 @@ msgstr ""
 msgid "Undo"
 msgstr ""
 
-#: src/qml/Main.qml:138 src/qml/TimerPage.qml:16
+#: src/qml/Main.qml:151 src/qml/TimerPage.qml:19
 #, kde-format
 msgid "Timer"
 msgstr ""
 
-#: src/qml/Main.qml:144 src/qml/WorkTimePage.qml:17
+#: src/qml/Main.qml:157 src/qml/WorkTimePage.qml:17
 #, kde-format
 msgid "Working Time"
 msgstr ""
 
-#: src/qml/Main.qml:150
+#: src/qml/Main.qml:163
 #, kde-format
 msgid "About Istar Countdown"
 msgstr ""
@@ -197,22 +272,27 @@ msgstr ""
 msgid "Allow"
 msgstr ""
 
-#: src/qml/TimerPage.qml:20 src/qml/WorkTimePage.qml:37
+#: src/qml/TimerPage.qml:23 src/qml/WorkTimePage.qml:37
 #, kde-format
 msgid "Stop"
 msgstr ""
 
-#: src/qml/TimerPage.qml:64
+#: src/qml/TimerPage.qml:29
+#, kde-format
+msgid "End Effect"
+msgstr ""
+
+#: src/qml/TimerPage.qml:106
 #, kde-format
 msgid "Count down until"
 msgstr ""
 
-#: src/qml/TimerPage.qml:91
+#: src/qml/TimerPage.qml:134
 #, kde-format
 msgid "Gradient start"
 msgstr ""
 
-#: src/qml/TimerPage.qml:99
+#: src/qml/TimerPage.qml:142
 #, kde-format
 msgid "Gradient end"
 msgstr ""

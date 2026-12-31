@@ -6,6 +6,8 @@
 #include <QTemporaryDir>
 #include <QTest>
 
+#include <utility>
+
 using namespace IstarCountdown;
 using namespace Qt::StringLiterals;
 
@@ -36,6 +38,44 @@ private Q_SLOTS:
         QCOMPARE(reloaded.data(reloaded.index(0), CountdownModel::OccurrenceRole).toInt(),
                  static_cast<int>(Occurrence::Birthday));
         QCOMPARE(reloaded.data(reloaded.index(0), CountdownModel::MessageRole).toString(), u"Yum"_s);
+    }
+
+    void keepsTheEffect()
+    {
+        const QTemporaryDir directory;
+        const QString file = directory.filePath(u"c.json"_s);
+        const QDateTime when(QDate(2027, 1, 1), QTime(0, 0));
+
+        {
+            CountdownModel model(file);
+            model.add(u"New Year"_s, when, 0, QString(), static_cast<int>(Effect::Fireworks), 60);
+            model.add(u"Tree"_s, when, 0, QString());
+            model.update(1, u"Tree"_s, when, 0, QString(), static_cast<int>(Effect::ChristmasTree), UntilClosed);
+            model.add(u"Unknown"_s, when, 0, QString(), 99, -5);
+        }
+
+        const CountdownModel reloaded(file);
+
+        QCOMPARE(effect(reloaded, 0), std::pair(Effect::Fireworks, 60));
+        QCOMPARE(effect(reloaded, 1), std::pair(Effect::ChristmasTree, UntilClosed));
+        QCOMPARE(effect(reloaded, 2), std::pair(Effect::None, UntilClosed));
+        QCOMPARE(reloaded.effectLabels().size(), EffectCount);
+        QCOMPARE(reloaded.effectGreetings().size(), EffectCount);
+    }
+
+    void savedBeforeThereWereEffects()
+    {
+        const QTemporaryDir directory;
+        QFile file(directory.filePath(u"c.json"_s));
+
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write(R"([{"name": "Old", "dateTime": "2026-12-24T18:30:00", "occurrence": 4, "message": "Eat!"}])");
+        file.close();
+
+        const CountdownModel model(file.fileName());
+
+        QCOMPARE(model.rowCount(), 1);
+        QCOMPARE(effect(model, 0), std::pair(Effect::None, DefaultEffectSeconds));
     }
 
     void unknownOccurrenceIsAOneOff()
@@ -120,6 +160,12 @@ private Q_SLOTS:
     }
 
 private:
+    static std::pair<Effect, int> effect(const CountdownModel& model, int row)
+    {
+        return {static_cast<Effect>(model.data(model.index(row), CountdownModel::EffectRole).toInt()),
+                model.data(model.index(row), CountdownModel::EffectSecondsRole).toInt()};
+    }
+
     static QStringList names(const CountdownModel& model)
     {
         QStringList result;

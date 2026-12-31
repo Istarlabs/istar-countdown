@@ -100,6 +100,19 @@ Kirigami.ApplicationWindow {
         });
     }
 
+    // For the notification at the end of a countdown, called from main.cpp. A countdown that is being edited stays open.
+    function openTimer() {
+        if (currentPage !== "timer" && !(pageStack.currentItem as CountdownsPage)?.editing) {
+            showTimer();
+        }
+    }
+
+    function openWorkTime() {
+        if (currentPage !== "worktime" && !(pageStack.currentItem as CountdownsPage)?.editing) {
+            showWorkTime();
+        }
+    }
+
     // A page of the stack like the others, not a dialog layer: a layer covers the drawer.
     function showAbout() {
         currentPage = "about";
